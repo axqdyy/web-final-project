@@ -1,0 +1,394 @@
+@charset "UTF-8";
+:root {
+    --ink: #19191f;
+    --muted: #707078;
+    --paper: #f6f4ef;
+    --card: #fffefa;
+    --line: rgba(25, 25, 31, .12);
+    --violet: #6654db;
+    --violet-soft: #e7e3ff;
+    --lime: #c7ed55;
+    --shadow: 0 24px 70px rgba(41, 37, 30, .10);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+.site-header {
+    height: 82px;
+    padding: 0 clamp(24px, 5vw, 78px);
+    display: flex;
+    align-items: center;
+    gap: 54px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(246, 244, 239, .9);
+    backdrop-filter: blur(18px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+.brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; }
+.brand-mark {
+    width: 38px; height: 38px; display: grid; place-items: center;
+    border-radius: 50%; color: white; background: var(--ink);
+    font-size: 15px; font-weight: 800;
+}
+.brand strong { display: block; font-size: 17px; letter-spacing: .08em; }
+.brand small { display: block; font-size: 8px; letter-spacing: .22em; color: var(--muted); margin-top: 3px; }
+.site-header nav { display: flex; gap: 30px; font-size: 14px; }
+.site-header nav a { color: #4e4e56; transition: color .2s; }
+.site-header nav a:hover { color: var(--violet); }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.header-actions form { display: flex; gap: 14px; align-items: center; }
+.visitor-pill {
+    font: 11px ui-monospace, SFMono-Regular, Consolas, monospace;
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px;
+    color: var(--muted); background: rgba(255,255,255,.55);
+}
+.ghost-button, .text-button {
+    border: 1px solid var(--ink); border-radius: 999px; padding: 9px 19px;
+    background: transparent; cursor: pointer; font-size: 13px;
+}
+.text-button { border: none; padding: 0; color: var(--muted); }
+.user-name { font-size: 13px; }
+
+main { overflow: hidden; }
+.hero {
+    min-height: 650px;
+    padding: 76px clamp(24px, 7vw, 105px) 62px;
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: center;
+    gap: 70px;
+    background:
+        radial-gradient(circle at 80% 30%, rgba(168, 144, 255, .22), transparent 30%),
+        linear-gradient(120deg, #f6f4ef 0 62%, #eeeaeb 100%);
+}
+.eyebrow {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: .24em;
+    color: var(--violet);
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.hero h1 {
+    font-family: Georgia, "Songti SC", serif;
+    font-size: clamp(50px, 6.7vw, 92px);
+    line-height: .98;
+    letter-spacing: -.055em;
+    font-weight: 500;
+    margin: 24px 0;
+}
+.hero h1 em { font-weight: 400; color: var(--violet); }
+.hero-copy > p { max-width: 540px; color: #5f5e63; font-size: 16px; line-height: 1.9; }
+.hero-actions { margin-top: 36px; display: flex; align-items: center; gap: 20px; }
+.primary-button, .secondary-button {
+    display: inline-flex; align-items: center; justify-content: space-between;
+    gap: 30px; border: 0; border-radius: 999px; cursor: pointer;
+    padding: 15px 24px; color: white; background: var(--ink);
+    font-size: 14px; transition: transform .2s, box-shadow .2s;
+}
+.primary-button:hover, .secondary-button:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(25,25,31,.2); }
+.secondary-button { background: var(--violet); }
+.primary-button.wide { width: 100%; padding: 17px 25px; }
+.privacy-note { font-size: 11px; color: var(--muted); }
+.hero-art {
+    min-height: 470px; position: relative; display: grid; place-items: center;
+    border-radius: 48% 52% 55% 45% / 45% 42% 58% 55%;
+    background: linear-gradient(145deg, #cac1f5, #e9e3f6 58%, #bfdf72);
+    box-shadow: inset 0 0 80px rgba(255,255,255,.55), var(--shadow);
+    animation: breathe 7s ease-in-out infinite;
+}
+@keyframes breathe { 50% { transform: scale(.985) rotate(.4deg); } }
+.hero-product {
+    position: relative; z-index: 2; width: 62%; min-height: 260px;
+    border: 1px solid rgba(255,255,255,.65); border-radius: 34px;
+    background: rgba(255,255,255,.38); backdrop-filter: blur(12px);
+    box-shadow: 0 35px 70px rgba(54,42,89,.22);
+    padding: 34px; display: flex; flex-direction: column; justify-content: flex-end;
+}
+.hero-product > span {
+    position: absolute; top: 14px; left: 0; right: 0; height: 145px;
+    display: grid; place-items: center;
+    font-family: Georgia, serif; font-size: 104px; color: rgba(47,37,78,.82);
+}
+.hero-product-ring {
+    position: absolute; width: 155px; height: 155px; border: 1px solid rgba(46,34,72,.18);
+    border-radius: 50%; top: 30px; left: 50%; transform: translateX(-50%);
+}
+.hero-product small { display: block; font-size: 8px; letter-spacing: .2em; color: #433b5d; }
+.hero-product strong { display: block; font-family: Georgia, "Songti SC", serif; font-size: 26px; font-weight: 500; margin-top: 7px; }
+.orb { position: absolute; border-radius: 50%; filter: blur(2px); }
+.orb-one { width: 90px; height: 90px; right: -20px; top: 62px; background: #fff2b8; opacity: .8; }
+.orb-two { width: 52px; height: 52px; left: 5px; bottom: 50px; background: #6957da; opacity: .55; }
+.floating-note {
+    position: absolute; padding: 9px 13px; border: 1px solid rgba(255,255,255,.7);
+    background: rgba(255,255,255,.52); backdrop-filter: blur(8px); border-radius: 999px;
+    font-size: 10px; letter-spacing: .08em; z-index: 3;
+}
+.note-one { left: -28px; top: 95px; }
+.note-two { right: -21px; bottom: 78px; }
+
+.trust-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    padding: 30px clamp(24px, 7vw, 105px);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: #fbfaf6;
+}
+.trust-strip div { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; padding-right: 25px; }
+.trust-strip div + div { border-left: 1px solid var(--line); padding-left: 30px; }
+.trust-strip span { grid-row: 1 / 3; align-self: center; font: 11px ui-monospace, monospace; color: var(--violet); }
+.trust-strip strong { font-size: 14px; }
+.trust-strip small { color: var(--muted); margin-top: 5px; font-size: 11px; }
+
+.selection { padding: 95px clamp(24px, 7vw, 105px) 110px; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 35px; }
+.section-heading h2 { font-family: Georgia, "Songti SC", serif; font-size: 42px; font-weight: 500; margin: 8px 0 0; letter-spacing: -.03em; }
+.search {
+    width: min(330px, 100%); display: flex; border-bottom: 1px solid var(--ink); padding-bottom: 10px;
+}
+.search input { width: 100%; border: 0; outline: 0; background: transparent; font-size: 13px; }
+.search button { border: 0; background: transparent; font-size: 21px; cursor: pointer; }
+.filter-row { display: flex; gap: 9px; margin: -12px 0 28px; flex-wrap: wrap; }
+.filter-row a {
+    padding: 7px 15px; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); font-size: 12px; transition: .2s;
+}
+.filter-row a:hover, .filter-row a.active { color: white; background: var(--violet); border-color: var(--violet); }
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.product-card {
+    border-radius: 25px; overflow: hidden; background: var(--card);
+    border: 1px solid rgba(25,25,31,.07); transition: transform .28s, box-shadow .28s;
+}
+.product-card:hover { transform: translateY(-7px); box-shadow: var(--shadow); }
+.product-visual { min-height: 270px; position: relative; overflow: hidden; display: grid; place-items: center; }
+.product-visual::after {
+    content: ""; position: absolute; width: 210px; height: 210px; border: 1px solid rgba(255,255,255,.5);
+    border-radius: 50%;
+}
+.product-visual::before {
+    content: ""; position: absolute; width: 86px; height: 86px; border-radius: 50%;
+    background: rgba(255,255,255,.17); top: 24px; right: 24px;
+}
+.accent-violet { background: linear-gradient(135deg, #aaa1e8, #584bbb 55%, #282550); }
+.accent-rose { background: linear-gradient(135deg, #f4cad6, #d9879f 55%, #8d465f); }
+.accent-lime { background: linear-gradient(135deg, #e3ef9f, #8eb348 55%, #3f5e22); }
+.accent-amber { background: linear-gradient(135deg, #f4d394, #cd8f43 55%, #6d4320); }
+.accent-blue { background: linear-gradient(135deg, #a9d7ee, #4b85ad 55%, #1c3f5c); }
+.accent-cyan { background: linear-gradient(135deg, #c4eee8, #4da69f 55%, #1e565a); }
+.product-emoji {
+    z-index: 2; color: rgba(255,255,255,.9); font: 112px/1 Georgia, serif;
+    text-shadow: 0 15px 35px rgba(0,0,0,.14);
+}
+.product-index { position: absolute; top: 20px; left: 22px; color: rgba(255,255,255,.78); font: 11px ui-monospace, monospace; }
+.category-chip {
+    position: absolute; bottom: 19px; left: 20px; z-index: 2;
+    color: white; border: 1px solid rgba(255,255,255,.4); background: rgba(0,0,0,.12);
+    border-radius: 999px; padding: 6px 11px; font-size: 10px; backdrop-filter: blur(8px);
+}
+.product-info { display: flex; justify-content: space-between; align-items: end; gap: 15px; padding: 22px 22px 14px; }
+.product-info small { color: var(--muted); font-size: 10px; }
+.product-info h3 { margin: 7px 0 0; font-family: Georgia, "Songti SC", serif; font-size: 22px; font-weight: 500; }
+.product-info > strong { font-family: Georgia, serif; font-size: 18px; }
+.tag-row { padding: 0 22px 22px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-row span { font-size: 10px; color: #7b7883; background: #f1efea; border-radius: 999px; padding: 5px 9px; }
+.tag-row.large { padding: 0; margin: 25px 0; }
+.tag-row.large span { font-size: 12px; padding: 7px 12px; }
+.empty-state { text-align: center; padding: 60px; border: 1px dashed var(--line); border-radius: 22px; }
+.empty-state a { display: block; margin-top: 10px; color: var(--violet); }
+
+.precision-panel {
+    margin: 0 clamp(24px, 7vw, 105px) 100px; padding: 55px;
+    border-radius: 36px; background: #23202b; color: white;
+    display: grid; grid-template-columns: 150px 1fr auto; gap: 50px; align-items: center;
+}
+.radar {
+    width: 140px; height: 140px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22);
+    position: relative; display: grid; place-items: center;
+}
+.radar i { position: absolute; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; inset: 21px; }
+.radar i:nth-child(2) { inset: 42px; }
+.radar i:nth-child(3) { inset: 63px; background: var(--lime); border: 0; }
+.radar span { position: absolute; top: 9px; right: 12px; color: var(--lime); font-size: 20px; }
+.precision-panel .eyebrow { color: var(--lime); }
+.precision-panel h2 { font: 36px Georgia, "Songti SC", serif; margin: 12px 0; }
+.precision-panel p { color: #bdb9c7; font-size: 13px; line-height: 1.9; max-width: 680px; }
+.precision-panel ol { list-style: none; display: flex; gap: 18px; padding: 0; margin: 0; }
+.precision-panel li { font-size: 10px; color: #bdb9c7; white-space: nowrap; }
+.precision-panel li span { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; margin-bottom: 8px; }
+
+.site-footer {
+    margin: 0; padding: 55px clamp(24px, 7vw, 105px);
+    display: flex; justify-content: space-between; gap: 40px;
+    background: #141418; color: white;
+}
+.site-footer strong { letter-spacing: .1em; }
+.site-footer p { color: #82818a; font-size: 11px; }
+.ecosystem-links { display: flex; align-items: center; gap: 17px; flex-wrap: wrap; font-size: 11px; }
+.ecosystem-links > span { color: #777680; margin-right: 8px; }
+.ecosystem-links a:hover { color: var(--lime); }
+
+.detail-page { padding: 40px clamp(24px, 7vw, 105px) 100px; }
+.back-link { display: inline-block; color: var(--muted); font-size: 12px; margin-bottom: 25px; }
+.detail-grid { display: grid; grid-template-columns: 1.08fr .92fr; min-height: 590px; border-radius: 36px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
+.detail-visual { min-height: 590px; position: relative; display: grid; place-items: center; overflow: hidden; }
+.detail-visual::after { content: ""; width: 420px; height: 420px; border-radius: 50%; border: 1px solid rgba(255,255,255,.38); position: absolute; }
+.detail-emoji { font: 230px/1 Georgia, serif; color: rgba(255,255,255,.86); z-index: 2; text-shadow: 0 30px 70px rgba(0,0,0,.2); }
+.detail-serial { position: absolute; top: 28px; left: 30px; color: rgba(255,255,255,.75); font: 10px ui-monospace, monospace; letter-spacing: .15em; }
+.visual-caption { position: absolute; bottom: 30px; left: 30px; color: white; font: 20px Georgia, "Songti SC", serif; }
+.detail-copy { padding: 70px 65px; align-self: center; }
+.detail-copy h1 { font: 50px/1.1 Georgia, "Songti SC", serif; font-weight: 500; margin: 18px 0 10px; }
+.detail-subtitle { font-size: 16px; color: #595861; }
+.price-line { font: 30px Georgia, serif; margin: 28px 0; }
+.detail-description { color: #68666d; font-size: 14px; line-height: 2; }
+.sync-card {
+    display: flex; align-items: center; gap: 13px; padding: 16px 18px; margin-top: 24px;
+    border: 1px solid rgba(70, 144, 92, .2); background: #f2f8f1; border-radius: 14px;
+}
+.sync-card strong { display: block; font-size: 12px; }
+.sync-card small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+.pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: #50a369; box-shadow: 0 0 0 5px rgba(80,163,105,.13); }
+.live-label { margin-left: auto; color: #4a9963; font: 9px ui-monospace, monospace; letter-spacing: .12em; }
+.journey-card { margin-top: 28px; padding: 38px 42px; display: grid; grid-template-columns: 1fr 1fr; gap: 55px; border: 1px solid var(--line); border-radius: 25px; }
+.journey-card h2 { font: 29px Georgia, "Songti SC", serif; font-weight: 500; margin: 10px 0; }
+.journey-card p { font-size: 12px; color: var(--muted); line-height: 1.8; }
+.journey-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: center; }
+.journey-links a { padding: 22px 14px; border-radius: 16px; background: #eeebf7; font-size: 12px; display: flex; flex-direction: column; gap: 18px; transition: .2s; }
+.journey-links a:hover { background: var(--violet); color: white; transform: translateY(-3px); }
+.journey-links span { font: 9px ui-monospace, monospace; opacity: .6; }
+
+.auth-body { min-height: 100vh; display: grid; grid-template-columns: minmax(480px, 720px) 1fr; background: #f7f5f1; }
+.auth-panel { padding: 55px clamp(40px, 7vw, 105px); display: flex; flex-direction: column; }
+.auth-brand { margin-bottom: auto; }
+.auth-copy h1 { font: 54px/1.08 Georgia, "Songti SC", serif; font-weight: 500; margin: 16px 0; }
+.auth-copy h1 em { color: var(--violet); font-weight: 400; }
+.auth-copy p { max-width: 500px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.auth-form { max-width: 470px; margin-top: 35px; }
+.field { margin-bottom: 20px; }
+.field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.field input, .stack-form input, .stack-form textarea, .stack-form select {
+    width: 100%; border: 1px solid var(--line); background: rgba(255,255,255,.66);
+    border-radius: 11px; padding: 13px 14px; outline: 0; color: var(--ink);
+    transition: border .2s, box-shadow .2s;
+}
+.field input:focus, .stack-form input:focus, .stack-form textarea:focus, .stack-form select:focus {
+    border-color: var(--violet); box-shadow: 0 0 0 3px rgba(102,84,219,.1);
+}
+.form-error { color: #b03d4c; font-size: 12px; }
+.demo-accounts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 24px; max-width: 560px; }
+.demo-accounts > span { width: 100%; color: var(--muted); font-size: 10px; }
+.demo-accounts button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 10px; color: #605e66; font-size: 9px; cursor: pointer; }
+.auth-art {
+    position: relative; overflow: hidden; margin: 18px; border-radius: 32px;
+    display: flex; align-items: flex-end; padding: 55px;
+    background: radial-gradient(circle at 50% 40%, #b8adf2, #484077 58%, #1d1b29);
+}
+.auth-symbol { position: absolute; inset: 0; display: grid; place-items: center; font: 170px Georgia, serif; color: rgba(255,255,255,.75); }
+.auth-art p { z-index: 2; margin: 0; color: white; font: 24px/1.7 Georgia, "Songti SC", serif; }
+.auth-orbit { position: absolute; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; }
+.orbit-a { width: 560px; height: 560px; top: -130px; left: -150px; }
+.orbit-b { width: 350px; height: 350px; right: -100px; bottom: -60px; }
+
+.merchant-page { padding: 55px clamp(24px, 6vw, 90px) 100px; }
+.merchant-head { display: flex; justify-content: space-between; gap: 40px; align-items: end; margin-bottom: 35px; }
+.merchant-head h1 { font: 43px Georgia, "Songti SC", serif; font-weight: 500; margin: 10px 0; }
+.merchant-head p { color: var(--muted); font-size: 13px; max-width: 670px; }
+.merchant-stats { display: flex; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.55); }
+.merchant-stats div { min-width: 110px; padding: 17px 20px; }
+.merchant-stats div + div { border-left: 1px solid var(--line); }
+.merchant-stats small { display: block; color: var(--muted); font-size: 9px; }
+.merchant-stats strong { display: block; font: 25px Georgia, serif; margin-top: 5px; }
+.notice { border-radius: 12px; padding: 13px 18px; margin: 15px 0; font-size: 12px; }
+.notice.success { background: #edf6ea; color: #3e7144; }
+.notice.error { background: #fbecee; color: #9c3e4d; }
+.merchant-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.studio-card { padding: 30px; background: var(--card); border: 1px solid rgba(25,25,31,.07); border-radius: 25px; }
+.studio-heading { display: flex; gap: 16px; margin-bottom: 25px; }
+.studio-heading > span { width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font: 9px ui-monospace, monospace; color: var(--violet); }
+.studio-heading h2 { margin: 0; font: 24px Georgia, "Songti SC", serif; font-weight: 500; }
+.studio-heading p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+.stack-form { display: grid; gap: 14px; }
+.stack-form label { color: #5f5d65; font-size: 10px; display: grid; gap: 7px; }
+.stack-form textarea { min-height: 78px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.form-row.three { grid-template-columns: .8fr 1.3fr .5fr; }
+.data-section { margin-top: 50px; }
+.data-section .section-heading { margin-bottom: 18px; }
+.data-section .section-heading h2 { font-size: 30px; }
+.text-link { color: var(--violet); font-size: 12px; }
+.admin-table { background: var(--card); border: 1px solid rgba(25,25,31,.07); border-radius: 18px; overflow: hidden; }
+.table-row { display: grid; grid-template-columns: 1.6fr .7fr 1fr .5fr; gap: 20px; align-items: center; padding: 15px 20px; border-top: 1px solid var(--line); font-size: 12px; }
+.table-heading { border-top: 0; background: #eeebe5; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .12em; }
+.table-row strong small { display: block; color: var(--muted); font-size: 9px; font-weight: 400; margin-top: 4px; }
+.table-row .muted { color: var(--muted); font-size: 10px; }
+.mono { font-family: ui-monospace, monospace; font-size: 10px; }
+.status-pill { justify-self: start; border-radius: 999px; padding: 6px 10px; font-size: 9px; width: auto; }
+.status-pill.pending, .status-pill.submitted { color: #936a18; background: #fbf0d8; }
+.status-pill.approved, .status-pill.success { color: #337249; background: #e9f5ea; }
+.status-pill.rejected, .status-pill.failed, .status-pill.submit_failed { color: #9b3e4a; background: #f9e8eb; }
+.empty-row { padding: 28px 20px; color: var(--muted); font-size: 11px; }
+
+@media (max-width: 980px) {
+    .site-header { gap: 20px; }
+    .site-header nav { display: none; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-art { min-height: 400px; order: -1; }
+    .trust-strip, .product-grid { grid-template-columns: 1fr 1fr; }
+    .trust-strip div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+    .precision-panel { grid-template-columns: 110px 1fr; }
+    .precision-panel ol { grid-column: 1 / -1; }
+    .detail-grid, .journey-card, .merchant-layout { grid-template-columns: 1fr; }
+    .detail-visual { min-height: 440px; }
+    .auth-body { grid-template-columns: 1fr; }
+    .auth-art { display: none; }
+    .merchant-head { align-items: start; flex-direction: column; }
+    .merchant-stats { width: 100%; justify-content: space-around; }
+}
+
+@media (max-width: 640px) {
+    .site-header { height: 68px; padding: 0 18px; }
+    .visitor-pill, .user-name { display: none; }
+    .hero { padding: 40px 20px; gap: 35px; }
+    .hero h1 { font-size: 51px; }
+    .hero-art { min-height: 340px; }
+    .hero-product { width: 72%; min-height: 215px; padding: 25px; }
+    .hero-product > span { font-size: 88px; }
+    .floating-note { display: none; }
+    .trust-strip, .product-grid, .form-row, .form-row.three { grid-template-columns: 1fr; }
+    .trust-strip div { border-left: 0 !important; padding: 10px 0 !important; margin: 0 !important; border-top: 1px solid var(--line); }
+    .trust-strip div:first-child { border-top: 0; }
+    .selection { padding: 65px 20px; }
+    .section-heading { display: block; }
+    .search { margin-top: 22px; }
+    .precision-panel { margin: 0 20px 70px; padding: 30px; grid-template-columns: 1fr; }
+    .precision-panel .radar { display: none; }
+    .precision-panel ol { flex-wrap: wrap; }
+    .site-footer { flex-direction: column; }
+    .detail-page { padding: 25px 18px 70px; }
+    .detail-grid { border-radius: 24px; }
+    .detail-visual { min-height: 350px; }
+    .detail-emoji { font-size: 160px; }
+    .detail-copy { padding: 38px 25px; }
+    .detail-copy h1 { font-size: 39px; }
+    .journey-card { padding: 28px 22px; }
+    .journey-links { grid-template-columns: 1fr; }
+    .auth-panel { padding: 35px 24px; }
+    .auth-copy h1 { font-size: 43px; }
+    .merchant-page { padding: 35px 18px 70px; }
+    .merchant-head h1 { font-size: 34px; }
+    .merchant-stats div { padding: 13px; min-width: 0; }
+    .merchant-stats strong { font-size: 20px; }
+    .admin-table { overflow-x: auto; }
+    .table-row { min-width: 620px; }
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${product.name} + ' · 星河优选'">商品详情</title>
+    <link rel="stylesheet" href="/css/store.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="detail-page">
+    <a class="back-link" href="/">← 返回精选</a>
+    <section class="detail-grid">
+        <div th:class="'detail-visual accent-' + ${product.accent}">
+            <span class="detail-emoji" th:text="${product.emoji}">◐</span>
+            <span class="detail-serial">STELLAR / NO. <span th:text="${product.id}">01</span></span>
+            <div class="visual-caption" th:text="${product.subtitle}">副标题</div>
+        </div>
+        <div class="detail-copy">
+            <span class="eyebrow" th:text="${product.category}">品类</span>
+            <h1 th:text="${product.name}">商品名</h1>
+            <p class="detail-subtitle" th:text="${product.subtitle}">副标题</p>
+            <div class="price-line" th:text="${product.price}">¥0</div>
+            <p class="detail-description" th:text="${product.description}">描述</p>
+            <div class="tag-row large">
+                <span th:each="tag : ${tagList}" th:text="'#' + ${tag}">#标签</span>
+            </div>
+            <button class="primary-button wide" type="button" onclick="alert('演示商城：这里可接入真实购物车与订单流程')">
+                加入购物袋 <span>+</span>
+            </button>
+            <div class="sync-card">
+                <div class="pulse-dot"></div>
+                <div>
+                    <strong th:text="${syncStatus}">已同步至广告平台</strong>
+                    <small th:text="${syncMessage}">兴趣档案已更新</small>
+                </div>
+                <span class="live-label">LIVE</span>
+            </div>
+        </div>
+    </section>
+    <section class="journey-card">
+        <div>
+            <span class="eyebrow">SEE PRECISION IN ACTION</span>
+            <h2>带着这次兴趣，去看看内容</h2>
+            <p>继续访问任一媒体站。同一个匿名访客标识会帮助广告平台找到与你最近浏览内容相关的广告。</p>
+        </div>
+        <div class="journey-links">
+            <a href="http://localhost:8083"><span>01</span>新闻阅读</a>
+            <a href="http://localhost:8084"><span>02</span>图文广场</a>
+            <a href="http://localhost:8085"><span>03</span>短视频</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>广告审核 · 灯塔广告平台</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="console-page">
+    <section class="console-heading">
+        <div><span class="eyebrow">CREATIVE REVIEW</span><h1>广告审核</h1><p>检查商品相关性、素材、落地页与预算，审核通过后由投放商启动活动。</p></div>
+        <div class="heading-meta"><span class="live-dot"></span>审核结果实时生效</div>
+    </section>
+    <div class="flash success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="flash error" th:if="${error}" th:text="${error}">操作失败</div>
+    <div class="ad-review-grid">
+        <article class="ad-review-card" th:each="ad : ${ads}">
+            <div class="ad-creative-mini" th:classappend="${ad.creativeType == 'VIDEO' ? ' video' : ''}">
+                <span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
+                <small th:text="${ad.creativeValue}">创意说明</small>
+                <b th:text="'广告 · ' + ${ad.merchantName}">广告</b>
+            </div>
+            <div class="ad-review-body">
+                <div class="ad-topline">
+                    <span th:text="${ad.category}">品类</span>
+                    <span th:class="'status ' + ${#strings.toLowerCase(ad.reviewStatus)}" th:text="${ad.reviewStatus}">状态</span>
+                </div>
+                <h2 th:text="${ad.title}">广告标题</h2>
+                <p th:text="${ad.productName} + ' / ' + ${ad.tags}">商品</p>
+                <dl>
+                    <div><dt>投放商</dt><dd th:text="${ad.merchantName}">商家</dd></div>
+                    <div><dt>申请预算</dt><dd th:text="${ad.budget()}">预算</dd></div>
+                    <div><dt>素材类型</dt><dd th:text="${ad.creativeType}">类型</dd></div>
+                    <div><dt>落地页</dt><dd>电商商品详情</dd></div>
+                </dl>
+                <form class="review-actions" th:if="${ad.reviewStatus == 'PENDING'}" method="post"
+                      th:action="@{/admin/ads/{id}/review(id=${ad.id})}">
+                    <input name="note" placeholder="审核意见（可选）">
+                    <div>
+                        <button class="small-btn" name="decision" value="APPROVED">通过审核</button>
+                        <button class="small-btn danger" name="decision" value="REJECTED">驳回</button>
+                    </div>
+                </form>
+                <div class="review-done" th:if="${ad.reviewStatus != 'PENDING'}">
+                    <span th:text="${ad.reviewNote ?: '已完成平台审核'}">审核意见</span>
+                    <small th:text="'活动状态：' + (${ad.campaignStatus ?: '—'})">活动状态</small>
+                </div>
+            </div>
+        </article>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

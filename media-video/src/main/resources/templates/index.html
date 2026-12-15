@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>片刻映像 · 刷到此刻</title>
+    <link rel="stylesheet" href="/css/video.css">
+</head>
+<body class="video-body">
+<aside class="video-nav">
+    <a class="video-logo" href="/"><span>片</span><strong>片刻</strong></a>
+    <nav>
+        <a class="active"><i>⌂</i><span>推荐</span></a>
+        <a href="http://localhost:8083"><i>▤</i><span>新闻</span></a>
+        <a href="http://localhost:8084"><i>◌</i><span>图文</span></a>
+        <a href="http://localhost:8081"><i>◇</i><span>好物</span></a>
+        <a href="/operator"><i>⌁</i><span>运营</span></a>
+    </nav>
+    <div class="nav-visitor"><span>你的信号</span><code th:text="${#strings.substring(visitorId,0,8)}">visitor</code></div>
+</aside>
+<header class="video-top">
+    <a class="mobile-logo" href="/">片刻映像</a>
+    <form><input placeholder="搜索你想看的片刻"><button>⌕</button></form>
+    <div class="top-actions"><span>上传</span><a href="http://localhost:8082">广告平台</a><div class="user-orb">许</div></div>
+</header>
+<main class="video-layout">
+    <section class="video-feed">
+        <article class="video-card scene-1" th:each="video, stat : ${videos}" th:if="${stat.index == 0}">
+            <div class="scene-orb"></div><div class="scene-horizon"></div>
+            <div class="video-badge">沉浸播放 · 自动循环</div>
+            <div class="video-play">▶</div>
+            <div class="video-meta">
+                <div class="creator-line"><strong th:text="'@' + ${video.author}">作者</strong><button>+ 关注</button></div>
+                <h2 th:text="${video.caption}">视频标题</h2>
+                <p th:text="${video.tags}">标签</p>
+                <div class="sound-line"><span>♫</span>原声 · 山野放映室</div>
+            </div>
+            <div class="video-actions">
+                <div><span>♡</span><small th:text="${video.likes}">点赞</small></div>
+                <div><span>◯</span><small th:text="${video.comments}">评论</small></div>
+                <div><span>↗</span><small>分享</small></div>
+                <div class="sound-disc">♫</div>
+            </div>
+            <span class="scene-number" th:text="${video.number}">01</span>
+        </article>
+
+        <article class="video-card video-ad-card" th:if="${ad != null}">
+            <div class="ad-scene"><span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span><i></i></div>
+            <div class="sponsored-tag">广告 · 根据近期浏览兴趣推荐</div>
+            <div class="ad-interest">#<span th:text="${ad.matchedTag}">兴趣</span></div>
+            <div class="video-meta ad-meta">
+                <div class="creator-line"><strong th:text="${ad.sponsor}">品牌</strong><span>品牌账号</span></div>
+                <h2 th:text="${ad.title}">广告标题</h2>
+                <p th:text="${ad.description}">广告文案</p>
+                <a class="video-ad-cta" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
+                    <span th:text="${ad.productName}">商品</span><b>查看商品 ↗</b>
+                </a>
+            </div>
+            <div class="video-actions">
+                <div><span>♡</span><small>收藏</small></div>
+                <div><span>↗</span><small>分享</small></div>
+            </div>
+        </article>
+        <article class="video-card empty-ad" th:if="${ad == null}">
+            <div><span>NO LIVE CREATIVE</span><strong>此刻，让画面自己说话。</strong><p>广告平台没有返回可用投放。</p></div>
+        </article>
+
+        <article class="video-card" th:each="video, stat : ${videos}" th:if="${stat.index > 0}" th:classappend="' scene-' + ${stat.count + 1}">
+            <div class="scene-orb"></div><div class="scene-horizon"></div>
+            <div class="video-badge">沉浸播放 · 自动循环</div>
+            <div class="video-play">▶</div>
+            <div class="video-meta">
+                <div class="creator-line"><strong th:text="'@' + ${video.author}">作者</strong><button>+ 关注</button></div>
+                <h2 th:text="${video.caption}">视频标题</h2>
+                <p th:text="${video.tags}">标签</p>
+                <div class="sound-line"><span>♫</span>原声 · <span th:text="${video.author}">作者</span></div>
+            </div>
+            <div class="video-actions">
+                <div><span>♡</span><small th:text="${video.likes}">点赞</small></div>
+                <div><span>◯</span><small th:text="${video.comments}">评论</small></div>
+                <div><span>↗</span><small>分享</small></div>
+                <div class="sound-disc">♫</div>
+            </div>
+            <span class="scene-number" th:text="${video.number}">02</span>
+        </article>
+    </section>
+    <aside class="video-context">
+        <div class="context-card">
+            <span class="context-label">PRECISION FEED</span>
+            <h3>兴趣决定了<br>下一段画面。</h3>
+            <p>片刻映像在自己的数据库中记录广告事件，并通过匿名访客标识向广告平台请求内容。</p>
+            <div class="signal-pulse"><i></i><i></i><i></i><span>LIVE</span></div>
+        </div>
+        <div class="context-card">
+            <span class="context-label">NOW TRENDING</span>
+            <a># 在风里等一场日落 <small>24.8w</small></a>
+            <a># 城市雨后的电影感 <small>18.2w</small></a>
+            <a># 今日份慢生活 <small>9.6w</small></a>
+            <a># 跑进秋天 <small>7.1w</small></a>
+        </div>
+        <div class="context-card data-note"><span class="context-label">MEDIA DATABASE</span><strong>video.db</strong><small>独立事件回执与收入台账</small></div>
+    </aside>
+</main>
+<script th:if="${ad != null}" th:inline="javascript">
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    fetch('/api/impression', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0})
+    }).catch(function () {});
+  }, 1200);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>今日透镜 · 看见正在发生的世界</title>
+    <link rel="stylesheet" href="/css/news.css">
+</head>
+<body>
+<header class="news-header">
+    <a class="news-brand" href="/">
+        <span class="lens-mark"><i></i></span>
+        <span><strong>今日透镜</strong><small>LENS TODAY</small></span>
+    </a>
+    <nav><a class="active" href="/">首页</a><a href="#">城市</a><a href="#">科技</a><a href="#">文化</a><a href="#">生活</a></nav>
+    <div class="news-tools"><span>2026.11.30 · 上海</span><button>⌕</button><a href="/operator">媒体运营</a></div>
+</header>
+<main>
+    <section class="news-lead">
+        <div class="lead-image">
+            <div class="sun"></div><div class="hill h1"></div><div class="hill h2"></div>
+            <span class="photo-caption">CITY / 06:42 AM</span>
+        </div>
+        <div class="lead-copy">
+            <span class="kicker">今日封面 · CITY</span>
+            <h1>城市醒来之前，<br><em>他们在做什么？</em></h1>
+            <p>清晨四点半，面包房的第一炉香气、环卫车驶过湿润街道的声音，以及地铁检修工最后一遍确认——城市的一天，从这些不被看见的时刻开始。</p>
+            <div class="byline"><span>记者 / 林深度</span><span>8 分钟阅读</span></div>
+        </div>
+        <aside class="trending">
+            <span class="side-title">正在关注</span>
+            <ol>
+                <li><b>01</b><span>年轻人重新走进线下书店</span></li>
+                <li><b>02</b><span>一张照片背后的城市气候</span></li>
+                <li><b>03</b><span>公共空间里的“第三生活”</span></li>
+                <li><b>04</b><span>AI 时代，我们如何保存记忆</span></li>
+            </ol>
+        </aside>
+    </section>
+
+    <div class="story-divider"><span>LATEST STORIES</span><i></i><small>持续更新</small></div>
+
+    <section class="story-layout">
+        <div class="story-grid">
+            <article class="story-card" th:each="article, stat : ${articles}" th:if="${stat.index < 3}">
+                <div class="story-art" th:class="'story-art art-' + ${stat.count}">
+                    <span th:text="${article.readingMinutes}">06</span>
+                    <i th:text="${stat.count == 1 ? '◒' : (stat.count == 2 ? '⌁' : '◇')}">◒</i>
+                </div>
+                <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
+                <h2 th:text="${article.title}">文章标题</h2>
+                <p th:text="${article.summary}">摘要</p>
+                <a href="#">阅读全文 →</a>
+            </article>
+        </div>
+
+        <aside class="ad-rail">
+            <div class="ad-label"><span>ADVERTISEMENT</span><small>精准推荐</small></div>
+            <div class="native-ad" th:if="${ad != null}">
+                <div class="ad-visual" th:classappend="${ad.creativeType == 'VIDEO' ? ' video' : ''}">
+                    <span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
+                    <small th:text="${ad.productName}">商品</small>
+                    <b th:text="'兴趣匹配 · #' + ${ad.matchedTag}">兴趣标签</b>
+                </div>
+                <div class="ad-content">
+                    <span th:text="${ad.sponsor} + ' · 品牌故事'">品牌</span>
+                    <h3 th:text="${ad.title}">广告标题</h3>
+                    <p th:text="${ad.description}">广告描述</p>
+                    <a class="ad-cta" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
+                        了解更多 <span>↗</span>
+                    </a>
+                </div>
+            </div>
+            <div class="fallback-ad" th:if="${ad == null}">
+                <span>BRAND STORY</span><h3>让阅读留一点呼吸</h3><p>广告平台暂无可用投放，媒体站保持内容优先。</p>
+            </div>
+            <div class="visitor-trace">
+                <span>YOUR SIGNAL</span>
+                <code th:text="${#strings.substring(visitorId,0,18)}">visitor</code>
+                <p>匿名访客标识由媒体请求随广告请求发送给广告平台，不包含电商账号信息。</p>
+            </div>
+        </aside>
+    </section>
+
+    <section class="editor-row">
+        <article th:each="article, stat : ${articles}" th:if="${stat.index == 3}">
+            <div class="editor-number">04</div>
+            <div><span th:text="${article.section}">栏目</span><h2 th:text="${article.title}">文章</h2><p th:text="${article.summary}">摘要</p></div>
+        </article>
+        <div class="newsletter"><span>THE LENS LETTER</span><strong>每周一封，看见世界的不同切面。</strong><a href="#">订阅 →</a></div>
+    </section>
+</main>
+<footer>
+    <strong>今日透镜</strong><span>独立新闻站 · news.db</span>
+    <div><a href="http://localhost:8081">星河优选</a><a href="http://localhost:8082">灯塔广告平台</a><a href="http://localhost:8084">微风广场</a><a href="http://localhost:8085">片刻映像</a></div>
+</footer>
+<script th:if="${ad != null}" th:inline="javascript">
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    fetch('/api/impression', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0})
+    }).catch(function () {});
+  }, 900);
+});
+</script>
+</body>
+</html>

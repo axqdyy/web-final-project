@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>媒体运营 · 微风广场</title>
+    <link rel="stylesheet" href="/css/feed.css">
+</head>
+<body class="feed-operator">
+<header class="feed-header">
+    <a class="feed-logo" href="/"><i>微</i><span><strong>微风广场</strong><small>BREEZE SQUARE</small></span></a>
+    <nav><a href="/">返回信息流</a></nav>
+    <div style="margin-left:auto"><a class="operator-link" href="http://localhost:8082">平台广告位账户</a></div>
+</header>
+<main class="feed-op-main">
+    <span class="op-eyebrow">MEDIA OPERATIONS / FEED</span>
+    <h1>图文媒体运营台</h1>
+    <p>动态广告位的事件回执在微风广场自己的 SQLite 数据库中，和广告平台、电商数据库完全隔离。</p>
+    <div class="op-numbers">
+        <div><span>曝光</span><strong th:text="${impressions}">0</strong></div>
+        <div><span>点击</span><strong th:text="${clicks}">0</strong></div>
+        <div><span>媒体收入</span><strong th:text="${revenue}">¥0</strong></div>
+    </div>
+    <section class="op-list">
+        <div class="op-list-row op-list-head"><span>类型</span><span>广告</span><span>费用</span><span>时间</span><span>平台回执</span></div>
+        <div class="op-list-row" th:each="event : ${events}">
+            <strong th:text="${event.eventType}">类型</strong>
+            <span th:text="'AD-' + ${event.adId}">广告</span>
+            <span th:text="'¥' + ${event.costCents / 100.0}">费用</span>
+            <span th:text="${#strings.substring(event.createdAt,0,19)}">时间</span>
+            <small th:text="${event.platformMessage}">回执</small>
+        </div>
+        <div class="op-empty" th:if="${#lists.isEmpty(events)}">暂无广告事件。</div>
+    </section>
+</main>
+</body>
+</html>

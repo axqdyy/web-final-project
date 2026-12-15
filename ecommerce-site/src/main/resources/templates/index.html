@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>星河优选 · 发现值得买的好物</title>
+    <link rel="stylesheet" href="/css/store.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow">CURATED FOR YOUR DAY</span>
+            <h1>好物不必喧哗，<br><em>刚好懂你。</em></h1>
+            <p>挑一件让日常更轻盈的东西。你的每一次浏览，都会让我们更懂你对生活的偏好。</p>
+            <div class="hero-actions">
+                <a class="primary-button" href="#selection">开始逛逛 <span>↘</span></a>
+                <span class="privacy-note">浏览兴趣以匿名标识安全同步</span>
+            </div>
+        </div>
+        <div class="hero-art">
+            <div class="orb orb-one"></div>
+            <div class="orb orb-two"></div>
+            <div class="hero-product">
+                <div class="hero-product-ring"></div>
+                <span>◐</span>
+                <div>
+                    <small>STARLIGHT X1 PRO</small>
+                    <strong>让夜色，成为作品。</strong>
+                </div>
+            </div>
+            <div class="floating-note note-one">4K HDR</div>
+            <div class="floating-note note-two">轻 · 169g</div>
+        </div>
+    </section>
+
+    <section class="trust-strip">
+        <div><span>01</span><strong>精选品牌</strong><small>认真审核每一件商品</small></div>
+        <div><span>02</span><strong>智能发现</strong><small>根据浏览兴趣推荐内容</small></div>
+        <div><span>03</span><strong>隐私友好</strong><small>平台仅使用匿名访客标识</small></div>
+    </section>
+
+    <section class="selection" id="selection">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">EDITOR'S SELECTION</span>
+                <h2>本周精选</h2>
+            </div>
+            <form class="search" method="get" action="/">
+                <input type="search" name="q" th:value="${q}" placeholder="搜索商品、品类或标签">
+                <button type="submit" aria-label="搜索">⌕</button>
+            </form>
+        </div>
+        <div class="filter-row">
+            <a th:classappend="${selectedCategory == '' ? ' active' : ''}" href="/">全部</a>
+            <a th:each="category : ${categories}"
+               th:href="@{/(category=${category})}"
+               th:text="${category}"
+               th:classappend="${selectedCategory == category ? ' active' : ''}">品类</a>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(products)}">
+            <strong>没有找到匹配商品</strong>
+            <a href="/">清空筛选</a>
+        </div>
+        <div class="product-grid">
+            <a class="product-card" th:each="product, stat : ${products}"
+               th:href="@{/products/{id}(id=${product.id})}">
+                <div th:class="'product-visual accent-' + ${product.accent}">
+                    <span class="product-index" th:text="${#numbers.formatInteger(stat.count,2)}">01</span>
+                    <span class="product-emoji" th:text="${product.emoji}">◐</span>
+                    <span class="category-chip" th:text="${product.category}">品类</span>
+                </div>
+                <div class="product-info">
+                    <div>
+                        <small th:text="${product.subtitle}">副标题</small>
+                        <h3 th:text="${product.name}">商品</h3>
+                    </div>
+                    <strong th:text="${product.price}">¥0</strong>
+                </div>
+                <div class="tag-row">
+                    <span th:each="tag : ${#strings.arraySplit(product.tags, ',')}"
+                          th:text="'#' + ${tag}">#标签</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="precision-panel">
+        <div class="radar">
+            <i></i><i></i><i></i>
+            <span>✦</span>
+        </div>
+        <div>
+            <span class="eyebrow">INTEREST SIGNAL</span>
+            <h2>兴趣，不止被看见。</h2>
+            <p>当你浏览商品时，电商站会把品类和标签以实时事件同步给广告平台。进入合作媒体后，你看到的内容会更接近此刻真正关注的事物。</p>
+        </div>
+        <ol>
+            <li><span>1</span>浏览商品</li>
+            <li><span>2</span>更新兴趣</li>
+            <li><span>3</span>匹配广告</li>
+        </ol>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

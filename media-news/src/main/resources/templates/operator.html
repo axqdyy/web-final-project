@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>媒体运营 · 今日透镜</title>
+    <link rel="stylesheet" href="/css/news.css">
+</head>
+<body class="operator-page">
+<header class="news-header">
+    <a class="news-brand" href="/"><span class="lens-mark"><i></i></span><span><strong>今日透镜</strong><small>LENS TODAY</small></span></a>
+    <nav><a href="/">返回媒体首页</a></nav>
+    <div class="news-tools"><span>本地运营台</span><a href="http://localhost:8082">平台投放账户</a></div>
+</header>
+<main class="operator-main">
+    <span class="kicker">MEDIA OPERATIONS / NEWS</span>
+    <h1>新闻媒体运营台</h1>
+    <p>这里只读取新闻站自己的 SQLite 回执数据库。正式广告位与账户管理在广告平台的广告位提供者角色中完成。</p>
+    <div class="op-stats">
+        <div><span>曝光</span><strong th:text="${impressions}">0</strong></div>
+        <div><span>点击</span><strong th:text="${clicks}">0</strong></div>
+        <div><span>媒体收入</span><strong th:text="${revenue}">¥0</strong></div>
+    </div>
+    <section class="op-table">
+        <div class="op-row op-head"><span>事件</span><span>广告</span><span>广告位</span><span>费用</span><span>平台回执</span></div>
+        <div class="op-row" th:each="event : ${events}">
+            <strong th:text="${event.eventType}">类型</strong>
+            <span th:text="'AD-' + ${event.adId}">广告</span>
+            <span th:text="${event.slotCode}">广告位</span>
+            <span th:text="'¥' + ${event.costCents / 100.0}">费用</span>
+            <small th:text="${event.platformMessage}">回执</small>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(events)}">暂无事件，访问新闻首页并滚动至广告位。</div>
+    </section>
+</main>
+</body>
+</html>

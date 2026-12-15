@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>会员管理 · 灯塔广告平台</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="console-page">
+    <section class="console-heading">
+        <div><span class="eyebrow">MEMBER GOVERNANCE</span><h1>会员管理</h1><p>电商商家与媒体网站是彼此独立的平台会员。</p></div>
+        <div class="legend"><span><i class="eco"></i>电商会员</span><span><i class="media"></i>媒体会员</span></div>
+    </section>
+    <div class="flash success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="flash error" th:if="${error}" th:text="${error}">操作失败</div>
+    <section class="console-card table-card">
+        <div class="data-table member-table">
+            <div class="data-row data-head"><span>会员</span><span>类型</span><span>联系方式</span><span>状态</span><span>操作</span></div>
+            <div class="data-row" th:each="member : ${members}">
+                <span><strong th:text="${member.name}">名称</strong><small th:text="${member.externalRef}">编号</small></span>
+                <span><b th:class="'type-dot ' + ${#strings.toLowerCase(member.memberType)}"></b><em th:text="${member.memberType == 'ECOMMERCE' ? '电商商家' : '媒体网站'}">类型</em></span>
+                <span class="subtle" th:text="${member.contact}">联系方式</span>
+                <span th:class="'status ' + ${#strings.toLowerCase(member.status)}" th:text="${member.status}">状态</span>
+                <span class="action-cell">
+                    <form th:if="${member.status != 'APPROVED'}" method="post" th:action="@{/admin/members/{id}/status(id=${member.id})}">
+                        <input type="hidden" name="status" value="APPROVED"><button class="small-btn" type="submit">通过</button>
+                    </form>
+                    <form th:if="${member.status != 'DISABLED'}" method="post" th:action="@{/admin/members/{id}/status(id=${member.id})}">
+                        <input type="hidden" name="status" value="DISABLED"><button class="small-btn danger" type="submit">停用</button>
+                    </form>
+                </span>
+            </div>
+        </div>
+    </section>
+    <section class="boundary-note">
+        <span>DATA BOUNDARY</span>
+        <strong>会员表中的 external_ref 只是外部标识。</strong>
+        <p>平台不保存商家后台账号密码，也不能通过外键读取任一站点数据库。会员状态变更通过会员身份校验影响后续伙伴 API 调用。</p>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

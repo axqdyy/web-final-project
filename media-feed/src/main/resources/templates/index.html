@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>微风广场 · 分享此刻</title>
+    <link rel="stylesheet" href="/css/feed.css">
+</head>
+<body>
+<header class="feed-header">
+    <a class="feed-logo" href="/"><i>微</i><span><strong>微风广场</strong><small>BREEZE SQUARE</small></span></a>
+    <nav><a class="active" href="/">推荐</a><a href="#">关注</a><a href="#">热榜</a><a href="#">同城</a></nav>
+    <form class="feed-search"><input placeholder="搜索此刻的灵感"><button>⌕</button></form>
+    <a class="operator-link" href="/operator">媒体运营</a>
+    <div class="mini-avatar">许</div>
+</header>
+<main class="feed-shell">
+    <aside class="feed-side">
+        <div class="profile-card">
+            <div class="profile-cover"><span>✦</span></div>
+            <div class="large-avatar">许</div>
+            <strong>许可</strong><small>@xuke · 记录生活的小切片</small>
+            <div class="follow-stats"><span><b>126</b>关注</span><span><b>2,408</b>粉丝</span><span><b>631</b>动态</span></div>
+            <a href="http://localhost:8081">去星河优选逛逛 →</a>
+        </div>
+        <div class="side-topics">
+            <span>正在发生</span>
+            <a href="#"><b># 周末去哪儿</b><small>2.8 万人讨论</small></a>
+            <a href="#"><b># 我的城市角落</b><small>1.4 万人讨论</small></a>
+            <a href="#"><b># 今天也要好好吃饭</b><small>9,862 人讨论</small></a>
+        </div>
+        <div class="ecosystem-mini">
+            <span>ECOSYSTEM</span>
+            <a href="http://localhost:8083">今日透镜</a>
+            <a href="http://localhost:8085">片刻映像</a>
+            <a href="http://localhost:8082">灯塔广告平台</a>
+        </div>
+    </aside>
+    <section class="feed-column">
+        <div class="composer">
+            <div class="mini-avatar">许</div>
+            <input placeholder="分享此刻的微风与灵感...">
+            <button>发布</button>
+        </div>
+        <div class="feed-toolbar"><div><a class="active" href="#">最新动态</a><a href="#">热门</a></div><span>实时更新</span></div>
+        <div class="feed-posts">
+            <article class="post-card" th:each="post, stat : ${posts}" th:if="${stat.index == 0}">
+                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">AL</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><button>•••</button></div>
+                <p th:text="${post.text}">动态内容</p>
+                <div class="post-visual" th:classappend="${post.large ? ' large' : ''}"><span th:text="${post.visual}">画面</span><i></i></div>
+                <div class="post-actions"><span>♡ <b th:text="${post.views}">点赞</b></span><span>◯ <b th:text="${post.comments}">评论</b></span><span>↗ 分享</span></div>
+            </article>
+
+            <article class="feed-ad" th:if="${ad != null}">
+                <div class="feed-ad-label"><span>广告</span><small th:text="'兴趣匹配 · #' + ${ad.matchedTag}">兴趣</small></div>
+                <div class="feed-ad-head">
+                    <div class="brand-avatar">✦</div>
+                    <div><strong th:text="${ad.sponsor}">品牌</strong><span th:text="${ad.productName} + ' · 品牌动态'">商品</span></div>
+                    <small>推广</small>
+                </div>
+                <p th:text="${ad.description}">广告内容</p>
+                <a class="feed-ad-visual" th:classappend="${ad.creativeType == 'VIDEO' ? ' video' : ''}"
+                   th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
+                    <span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
+                    <div><small th:text="${ad.creativeValue}">素材</small><strong th:text="${ad.title}">广告标题</strong></div>
+                    <b>查看详情 ↗</b>
+                </a>
+                <div class="feed-ad-foot"><span>根据你的近期浏览兴趣推荐</span><span>◁  ○  ▷</span></div>
+            </article>
+            <div class="fallback-feed" th:if="${ad == null}">
+                <span>BRAND STORY</span><strong>让内容保持呼吸感</strong><p>当前暂无可用广告，媒体站会在下一次请求时重新匹配。</p>
+            </div>
+
+            <article class="post-card" th:each="post, stat : ${posts}" th:if="${stat.index > 0}">
+                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">NW</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><button>•••</button></div>
+                <p th:text="${post.text}">动态内容</p>
+                <div class="post-visual" th:classappend="${post.large ? ' large' : ''}"><span th:text="${post.visual}">画面</span><i></i></div>
+                <div class="post-actions"><span>♡ <b th:text="${post.views}">点赞</b></span><span>◯ <b th:text="${post.comments}">评论</b></span><span>↗ 分享</span></div>
+            </article>
+        </div>
+    </section>
+    <aside class="feed-right">
+        <div class="signal-card">
+            <span>YOUR SIGNAL</span>
+            <div class="signal-wave"><i></i><i></i><i></i><i></i></div>
+            <code th:text="${#strings.substring(visitorId,0,18)}">visitor</code>
+            <p>媒体只发送匿名访客标识与广告位信息，广告平台据此匹配电商浏览兴趣。</p>
+        </div>
+        <div class="hot-card">
+            <span>广场热搜</span>
+            <a><b>01</b>城市里的秋天</a><a><b>02</b>把周末还给自己</a><a><b>03</b>最近在听的歌</a>
+            <a><b>04</b>镜头里的烟火气</a><a><b>05</b>今日份小确幸</a>
+        </div>
+        <div class="media-note"><span>MEDIA DB</span><strong>feed.db</strong><p>曝光与点击回执保存在本媒体站独立数据库中。</p></div>
+    </aside>
+</main>
+<footer><strong>微风广场</strong><span>分享正在发生的此刻</span><div><a href="http://localhost:8081">星河优选</a><a href="http://localhost:8082">灯塔广告平台</a><a href="http://localhost:8083">今日透镜</a><a href="http://localhost:8085">片刻映像</a></div></footer>
+<script th:if="${ad != null}" th:inline="javascript">
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    fetch('/api/impression', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0})
+    }).catch(function () {});
+  }, 900);
+});
+</script>
+</body>
+</html>

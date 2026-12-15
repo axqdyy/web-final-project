@@ -1,0 +1,129 @@
+@charset "UTF-8";
+:root {
+    --ink:#17191d; --muted:#747880; --bg:#f2f3f0; --white:#fff;
+    --line:rgba(23,25,29,.11); --mint:#85bea3; --indigo:#5d68b4;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"Microsoft YaHei UI","PingFang SC",sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:inherit; text-decoration:none; }
+button,input { font:inherit; }
+.feed-header {
+    height:74px; padding:0 clamp(20px,4vw,60px); background:rgba(255,255,255,.94);
+    display:flex; align-items:center; gap:36px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(16px);
+}
+.feed-logo { display:flex; align-items:center; gap:9px; }
+.feed-logo > i { width:36px; height:36px; border-radius:12px 12px 12px 3px; background:linear-gradient(145deg,#85bea3,#517b83); color:white; display:grid; place-items:center; font:18px "Songti SC",serif; font-style:normal; }
+.feed-logo strong { display:block; font:18px "Songti SC",serif; letter-spacing:.05em; }
+.feed-logo small { display:block; color:var(--muted); font:6px ui-monospace,monospace; letter-spacing:.17em; margin-top:2px; }
+.feed-header nav { display:flex; gap:25px; font-size:12px; }
+.feed-header nav a { color:#666a72; }.feed-header nav a.active { color:var(--ink); font-weight:700; }
+.feed-search { margin-left:auto; display:flex; align-items:center; border:1px solid var(--line); background:#f6f6f3; border-radius:999px; padding:7px 12px; width:min(260px,25vw); }
+.feed-search input { width:100%; border:0; outline:0; background:transparent; font-size:10px; }
+.feed-search button { border:0; background:transparent; cursor:pointer; }
+.operator-link { font-size:9px; border-bottom:1px solid var(--ink); padding-bottom:2px; white-space:nowrap; }
+.mini-avatar { width:31px; height:31px; border-radius:50%; display:grid; place-items:center; background:#d8e7de; color:#3f6c5a; font:11px "Songti SC",serif; }
+.feed-shell { max-width:1330px; margin:0 auto; display:grid; grid-template-columns:230px minmax(500px,680px) 260px; gap:25px; padding:27px 20px 80px; align-items:start; }
+.feed-side,.feed-right { position:sticky; top:98px; }
+.profile-card { background:var(--white); border:1px solid var(--line); border-radius:18px; overflow:hidden; padding:0 18px 18px; }
+.profile-cover { margin:0 -18px; height:85px; background:linear-gradient(135deg,#b6d0c2,#667e9a 60%,#384354); position:relative; overflow:hidden; }
+.profile-cover span { position:absolute; right:20px; top:8px; color:rgba(255,255,255,.5); font:45px Georgia,serif; }
+.large-avatar { width:64px; height:64px; border:3px solid white; border-radius:50%; background:#dce9e2; display:grid; place-items:center; font:24px "Songti SC",serif; color:#4f7c69; margin-top:-35px; position:relative; }
+.profile-card > strong { display:block; font:20px "Songti SC",serif; margin-top:9px; }
+.profile-card > small { color:var(--muted); font-size:8px; }
+.follow-stats { display:flex; gap:14px; margin:16px 0; font-size:8px; color:var(--muted); }
+.follow-stats b { color:var(--ink); margin-right:3px; }
+.profile-card > a { display:block; padding:9px; text-align:center; border-radius:9px; background:#edf2ee; color:#486c5b; font-size:9px; }
+.side-topics { margin-top:15px; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px; }
+.side-topics > span { display:block; font:13px "Songti SC",serif; font-weight:700; margin-bottom:8px; }
+.side-topics a { display:block; padding:10px 0; border-bottom:1px solid var(--line); }
+.side-topics a:last-child { border:0; }
+.side-topics b { display:block; font-size:10px; }.side-topics small { display:block; color:var(--muted); font-size:7px; margin-top:4px; }
+.ecosystem-mini { margin-top:15px; padding:15px; border:1px dashed var(--line); border-radius:15px; display:grid; gap:8px; }
+.ecosystem-mini span { color:var(--muted); font:7px ui-monospace,monospace; letter-spacing:.14em; }
+.ecosystem-mini a { font-size:9px; color:#5b606b; }.ecosystem-mini a:hover { color:var(--indigo); }
+.feed-column { min-width:0; }
+.composer { display:flex; align-items:center; gap:11px; padding:13px; background:var(--white); border:1px solid var(--line); border-radius:15px; }
+.composer input { flex:1; border:0; outline:0; background:#f5f5f2; border-radius:999px; padding:10px 14px; font-size:10px; }
+.composer button { border:0; border-radius:999px; padding:9px 14px; background:var(--ink); color:white; font-size:9px; cursor:pointer; }
+.feed-toolbar { display:flex; justify-content:space-between; align-items:center; padding:19px 7px 11px; }
+.feed-toolbar div { display:flex; gap:18px; font-size:10px; }.feed-toolbar a { color:var(--muted); }.feed-toolbar a.active { color:var(--ink); font-weight:700; }
+.feed-toolbar > span { color:#6d9c84; font-size:8px; }
+.feed-posts { display:grid; gap:12px; }
+.post-card { background:var(--white); border:1px solid var(--line); border-radius:17px; padding:18px; }
+.post-head { display:flex; align-items:center; gap:10px; }
+.post-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(145deg,#e1e6db,#b7c9bf); color:#52665c; display:grid; place-items:center; font:12px Georgia,serif; }
+.post-head > div:nth-child(2) { flex:1; }
+.post-head strong { display:block; font-size:11px; }.post-head span { display:block; color:var(--muted); font-size:8px; margin-top:3px; }
+.post-head button { border:0; background:transparent; color:var(--muted); }
+.post-card > p { font-size:12px; line-height:1.9; color:#40434a; margin:15px 0; }
+.post-visual { height:230px; border-radius:12px; position:relative; overflow:hidden; background:linear-gradient(155deg,#c7d4df,#7f95a2 52%,#3d4d55); display:grid; place-items:center; }
+.post-visual.large { height:330px; }
+.post-visual > span { color:rgba(255,255,255,.75); font:36px "Songti SC",serif; z-index:2; }
+.post-visual > i { position:absolute; width:200px; height:200px; border:1px solid rgba(255,255,255,.28); border-radius:50%; }
+.post-actions { display:flex; gap:34px; padding:14px 3px 0; color:var(--muted); font-size:9px; }
+.post-actions b { font-weight:400; }
+.feed-ad { background:var(--white); border:1px solid rgba(93,104,180,.25); border-radius:17px; padding:18px; position:relative; box-shadow:0 14px 35px rgba(49,52,88,.07); }
+.feed-ad-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; color:var(--muted); font:8px ui-monospace,monospace; }
+.feed-ad-label > span { color:#fff; background:#8b94c5; border-radius:4px; padding:3px 6px; }
+.feed-ad-head { display:flex; align-items:center; gap:10px; }
+.brand-avatar { width:38px; height:38px; border-radius:10px; background:linear-gradient(145deg,#aaa5df,#4a4e8d); color:white; display:grid; place-items:center; font:18px Georgia,serif; }
+.feed-ad-head > div:nth-child(2) { flex:1; }
+.feed-ad-head strong { display:block; font-size:11px; }.feed-ad-head span { display:block; color:var(--muted); font-size:8px; margin-top:3px; }
+.feed-ad-head > small { border:1px solid var(--line); border-radius:4px; padding:3px 5px; font-size:7px; color:var(--muted); }
+.feed-ad > p { font-size:11px; line-height:1.8; color:#4f5259; margin:14px 0; }
+.feed-ad-visual { height:250px; position:relative; overflow:hidden; border-radius:12px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; color:white; background:linear-gradient(150deg,#aba4d8,#625d9a 55%,#28283f); }
+.feed-ad-visual.video { background:linear-gradient(150deg,#91c8bf,#477985 55%,#1c3238); }
+.feed-ad-visual::before { content:""; position:absolute; width:200px; height:200px; border:1px solid rgba(255,255,255,.25); border-radius:50%; left:50%; top:45%; transform:translate(-50%,-50%); }
+.feed-ad-visual > span { position:absolute; inset:0; display:grid; place-items:center; font:70px Georgia,serif; color:rgba(255,255,255,.78); }
+.feed-ad-visual > div { z-index:2; margin-top:auto; }
+.feed-ad-visual small { display:block; color:rgba(255,255,255,.68); font-size:8px; }
+.feed-ad-visual strong { display:block; font:25px "Songti SC",serif; font-weight:400; margin-top:6px; }
+.feed-ad-visual > b { position:absolute; right:15px; bottom:15px; z-index:2; border:1px solid rgba(255,255,255,.4); border-radius:999px; padding:6px 9px; font-size:8px; }
+.feed-ad-foot { display:flex; justify-content:space-between; color:var(--muted); font-size:7px; padding-top:12px; }
+.fallback-feed { background:linear-gradient(135deg,#e7e5d8,#cfd4c5); border-radius:17px; min-height:250px; display:flex; flex-direction:column; justify-content:flex-end; padding:30px; }
+.fallback-feed span { color:var(--muted); font:8px ui-monospace,monospace; }.fallback-feed strong { font:25px "Songti SC",serif; margin:10px 0; }.fallback-feed p { color:var(--muted); font-size:9px; }
+.feed-right { display:grid; gap:13px; }
+.signal-card,.hot-card,.media-note { background:var(--white); border:1px solid var(--line); border-radius:16px; padding:17px; }
+.signal-card > span,.media-note > span { color:var(--indigo); font:7px ui-monospace,monospace; letter-spacing:.14em; }
+.signal-wave { height:55px; display:flex; align-items:center; gap:5px; margin:10px 0; }
+.signal-wave i { height:12px; flex:1; background:linear-gradient(#8c9cd7,#ced4ec); border-radius:4px; }
+.signal-wave i:nth-child(2) { height:34px; }.signal-wave i:nth-child(3) { height:22px; }.signal-wave i:nth-child(4) { height:45px; }
+.signal-card code { font-size:8px; word-break:break-all; }.signal-card p,.media-note p { color:var(--muted); font-size:8px; line-height:1.7; }
+.hot-card > span { display:block; font:13px "Songti SC",serif; font-weight:700; border-bottom:1px solid var(--line); padding-bottom:10px; }
+.hot-card a { display:flex; gap:8px; padding:9px 0; font-size:9px; border-bottom:1px solid var(--line); }.hot-card a:last-child { border:0; }
+.hot-card b { color:#8b94c5; font:8px ui-monospace,monospace; }
+.media-note strong { display:block; font:20px ui-monospace,monospace; margin:11px 0; }
+footer { min-height:90px; background:#16181c; color:white; padding:28px clamp(20px,5vw,70px); display:flex; align-items:center; gap:16px; }
+footer strong { font:18px "Songti SC",serif; } footer > span { color:#777b82; font-size:8px; }
+footer div { margin-left:auto; display:flex; gap:17px; flex-wrap:wrap; font-size:8px; color:#a8abb1; }
+.feed-op-main { padding:65px clamp(23px,7vw,95px); min-height:calc(100vh - 165px); }
+.op-eyebrow { color:var(--indigo); font:8px ui-monospace,monospace; letter-spacing:.18em; }
+.feed-op-main > h1 { font:50px "Songti SC",serif; font-weight:500; margin:13px 0; }
+.feed-op-main > p { color:var(--muted); font-size:11px; max-width:700px; line-height:1.8; }
+.op-numbers { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:30px 0; }
+.op-numbers div { background:var(--white); border:1px solid var(--line); border-radius:14px; padding:22px; }
+.op-numbers span { color:var(--muted); font-size:9px; }.op-numbers strong { display:block; font:34px Georgia,serif; margin-top:10px; }
+.op-list { background:var(--white); border:1px solid var(--line); border-radius:15px; overflow:hidden; }
+.op-list-row { display:grid; grid-template-columns:.7fr .7fr .6fr 1fr 1.8fr; gap:13px; align-items:center; padding:13px 16px; border-top:1px solid var(--line); font-size:9px; }
+.op-list-row:first-child { border:0; }
+.op-list-head { background:#eeefeb; color:var(--muted); font:7px ui-monospace,monospace; letter-spacing:.1em; }
+.op-list-row small { color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.op-empty { padding:30px; text-align:center; color:var(--muted); font-size:10px; }
+@media(max-width:1050px) {
+    .feed-shell { grid-template-columns:minmax(480px,1fr) 240px; }
+    .feed-side { display:none; }
+}
+@media(max-width:760px) {
+    .feed-header { height:66px; padding:0 15px; gap:15px; }
+    .feed-header nav,.feed-search,.operator-link { display:none; }
+    .feed-shell { display:block; padding:15px 10px 60px; }
+    .feed-right { display:none; }
+    .composer input { min-width:0; }
+    .post-card,.feed-ad { border-radius:13px; padding:14px; }
+    .post-visual { height:200px; }.post-visual.large { height:270px; }
+    .feed-ad-visual { height:220px; }
+    footer { flex-wrap:wrap; } footer div { margin-left:0; width:100%; }
+    .op-numbers { grid-template-columns:1fr; }
+    .op-list { overflow-x:auto; }.op-list-row { min-width:620px; }
+}

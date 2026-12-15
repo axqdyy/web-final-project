@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="platform-header" th:fragment="header">
+    <a class="platform-brand" href="/">
+        <span class="beacon"><i></i></span>
+        <span><strong>灯塔</strong><small>AD EXCHANGE</small></span>
+    </a>
+    <nav th:if="${currentUser != null}">
+        <a th:if="${currentUser.role == 'ADMIN'}" href="/admin">运营总览</a>
+        <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/members">会员管理</a>
+        <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/ads">广告审核</a>
+        <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/profiles">兴趣档案</a>
+        <a th:if="${currentUser.role == 'ADVERTISER'}" href="/advertiser">投放工作台</a>
+        <a th:if="${currentUser.role == 'PUBLISHER'}" href="/publisher">媒体运营台</a>
+    </nav>
+    <nav th:if="${currentUser == null}">
+        <a href="#ecosystem">生态网络</a>
+        <a href="#workflow">投放流程</a>
+        <a href="#technology">技术边界</a>
+    </nav>
+    <div class="platform-actions">
+        <span class="member-badge" th:if="${currentUser != null}"
+              th:text="${currentUser.memberName ?: currentUser.displayName}">会员</span>
+        <a class="outline-btn" th:if="${currentUser == null}" href="/login">登录平台</a>
+        <form th:if="${currentUser != null}" method="post" action="/logout">
+            <button class="plain-btn" type="submit">退出</button>
+        </form>
+    </div>
+</header>
+
+<footer class="platform-footer" th:fragment="footer">
+    <div><strong>灯塔广告平台</strong><p>独立会员、审核、匹配、计费和结算中心</p></div>
+    <div class="footer-nodes">
+        <span>电商伙伴</span><a href="http://localhost:8081">星河优选</a>
+        <span>媒体网络</span><a href="http://localhost:8083">今日透镜</a>
+        <a href="http://localhost:8084">微风广场</a><a href="http://localhost:8085">片刻映像</a>
+    </div>
+</footer>
+</body>
+</html>

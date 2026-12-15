@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>兴趣档案 · 灯塔广告平台</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="console-page">
+    <section class="console-heading">
+        <div><span class="eyebrow">INTEREST GRAPH MAINTENANCE</span><h1>兴趣档案</h1><p>基于匿名访客标识维护标签分数，管理员可人工修正异常兴趣。</p></div>
+        <div class="heading-meta"><span class="live-dot"></span>近期兴趣权重更高</div>
+    </section>
+    <div class="flash success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="profile-admin-grid">
+        <article class="console-card profile-card" th:each="entry : ${profileGroups}">
+            <div class="profile-card-head"><div class="visitor-orb">◉</div><div><span>ANONYMOUS VISITOR</span><strong th:text="${entry.key}">visitor</strong></div></div>
+            <div class="tag-admin-list">
+                <div class="tag-admin-row" th:each="interest : ${entry.value}">
+                    <div><strong th:text="${interest.tag}">标签</strong><small th:text="'更新于 ' + ${#strings.substring(interest.updatedAt,0,16)}">时间</small></div>
+                    <div class="score-track"><i th:style="'width:' + ${interest.score * 9 > 100 ? 100 : interest.score * 9} + '%'"></i></div>
+                    <span th:text="${#numbers.formatDecimal(interest.score,1,2)}">0</span>
+                    <form method="post" action="/admin/profiles/tag">
+                        <input type="hidden" name="visitorId" th:value="${entry.key}">
+                        <input type="hidden" name="tag" th:value="${interest.tag}">
+                        <input class="score-input" name="score" type="number" min="0" max="100" step="0.1" th:value="${interest.score}">
+                        <button class="tiny-btn" type="submit">修正</button>
+                    </form>
+                    <form method="post" action="/admin/profiles/tag/delete">
+                        <input type="hidden" name="visitorId" th:value="${entry.key}">
+                        <input type="hidden" name="tag" th:value="${interest.tag}">
+                        <button class="tiny-btn danger" type="submit">移除</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        <div class="console-card empty-console" th:if="${#maps.isEmpty(profileGroups)}">
+            尚未产生兴趣档案。先访问星河优选并打开任一商品。
+        </div>
+    </div>
+
+    <section class="console-card table-card signal-table">
+        <div class="card-head"><div><span class="eyebrow">RAW SIGNALS</span><h2>近期浏览事件</h2></div></div>
+        <div class="data-table signal-grid">
+            <div class="data-row data-head"><span>访客</span><span>商品</span><span>品类</span><span>标签</span><span>时间</span></div>
+            <div class="data-row" th:each="event : ${recentBrowse}">
+                <span class="mono" th:text="${#strings.substring(event.visitorId,0,12)}">访客</span>
+                <strong th:text="${event.productName}">商品</strong>
+                <span th:text="${event.category}">品类</span>
+                <span class="subtle" th:text="${event.tags}">标签</span>
+                <span class="mono" th:text="${#strings.substring(event.occurredAt,0,19)}">时间</span>
+            </div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

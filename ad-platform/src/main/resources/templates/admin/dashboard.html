@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>运营总览 · 灯塔广告平台</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="console-page">
+    <section class="console-heading">
+        <div><span class="eyebrow">SYSTEM COMMAND CENTER</span><h1>运营总览</h1><p>掌握会员、审核、兴趣与实时结算状态。</p></div>
+        <div class="heading-meta"><span class="live-dot"></span>服务在线 · 实时数据</div>
+    </section>
+    <section class="stat-grid admin-stats">
+        <article><span>会员总数</span><strong th:text="${memberTotal}">0</strong><small>ECOMMERCE + MEDIA</small></article>
+        <article><span>运行中活动</span><strong th:text="${runningCampaigns}">0</strong><small>LIVE CAMPAIGNS</small></article>
+        <article><span>曝光事件</span><strong th:text="${impressions}">0</strong><small>IMPRESSIONS</small></article>
+        <article><span>点击事件</span><strong th:text="${clicks}">0</strong><small>CLICKS</small></article>
+        <article class="accent"><span>累计消耗</span><strong th:text="${spend}">¥0</strong><small>BILLED SPEND</small></article>
+    </section>
+
+    <div class="dashboard-grid">
+        <section class="console-card large-card">
+            <div class="card-head"><div><span class="eyebrow">REVIEW QUEUE</span><h2>待审核广告</h2></div><a href="/admin/ads">全部广告 →</a></div>
+            <div class="review-list">
+                <article class="review-item" th:each="ad : ${pendingAds}">
+                    <div class="creative-token" th:text="${#strings.substring(ad.productName,0,1)}">广</div>
+                    <div class="review-copy">
+                        <span th:text="${ad.merchantName} + ' / ' + ${ad.category}">商家</span>
+                        <strong th:text="${ad.title}">广告标题</strong>
+                        <p th:text="${ad.productName} + ' · 预算 ' + ${ad.budget()}">商品</p>
+                    </div>
+                    <a class="small-btn" th:href="@{/admin/ads}">去审核</a>
+                </article>
+                <div class="empty-console" th:if="${#lists.isEmpty(pendingAds)}">审核队列已清空</div>
+            </div>
+        </section>
+        <section class="console-card">
+            <div class="card-head"><div><span class="eyebrow">MEMBER ONBOARDING</span><h2>待处理会员</h2></div></div>
+            <div class="member-queue">
+                <div th:each="member : ${pendingMembers}">
+                    <span th:text="${member.memberType}">类型</span>
+                    <strong th:text="${member.name}">会员</strong>
+                    <small th:text="${member.contact}">联系方式</small>
+                </div>
+                <div class="empty-console" th:if="${#lists.isEmpty(pendingMembers)}">没有待处理会员</div>
+            </div>
+            <a class="text-btn" href="/admin/members">管理全部会员 →</a>
+        </section>
+    </div>
+
+    <section class="console-card profile-overview">
+        <div class="card-head"><div><span class="eyebrow">INTEREST PROFILES</span><h2>活跃兴趣档案</h2></div><a href="/admin/profiles">进入档案维护 →</a></div>
+        <div class="profile-preview-grid">
+            <article th:each="entry : ${profileGroups}">
+                <div class="visitor-code" th:text="${#strings.substring(entry.key,0,12)}">visitor</div>
+                <span>最近兴趣信号</span>
+                <div class="interest-bars">
+                    <div th:each="interest, stat : ${entry.value}" th:if="${stat.index < 4}">
+                        <span th:text="${interest.tag}">标签</span>
+                        <i th:style="'width:' + ${interest.score * 9 > 100 ? 100 : interest.score * 9} + '%'"></i>
+                        <strong th:text="${#numbers.formatDecimal(interest.score,1,1)}">0</strong>
+                    </div>
+                </div>
+            </article>
+            <div class="empty-console" th:if="${#maps.isEmpty(profileGroups)}">尚未收到电商浏览信号。请先在星河优选浏览商品。</div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

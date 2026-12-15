@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>灯塔广告平台 · 让兴趣连接品牌</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <section class="platform-hero">
+        <div class="grid-glow"></div>
+        <div class="hero-copy">
+            <span class="eyebrow"><i></i> INDEPENDENT AD EXCHANGE</span>
+            <h1>让每一次<br><em>兴趣</em>都有回响。</h1>
+            <p>连接电商商家与优质媒体。以真实浏览兴趣为信号，在正确的时刻，将合适的广告带给合适的人。</p>
+            <div class="hero-buttons">
+                <a class="primary-btn" href="/login">进入工作台 <span>→</span></a>
+                <a class="text-btn" href="#workflow">了解投放机制</a>
+            </div>
+        </div>
+        <div class="signal-map">
+            <div class="map-core"><span>✦</span><strong>灯塔</strong><small>智能匹配引擎</small></div>
+            <div class="node node-a"><i>01</i><span>电商兴趣</span></div>
+            <div class="node node-b"><i>02</i><span>广告审核</span></div>
+            <div class="node node-c"><i>03</i><span>媒体网络</span></div>
+            <div class="node node-d"><i>04</i><span>实时结算</span></div>
+            <svg viewBox="0 0 500 500" aria-hidden="true">
+                <circle cx="250" cy="250" r="162"></circle>
+                <circle cx="250" cy="250" r="116"></circle>
+                <path d="M250 250 L90 105 M250 250 L415 160 M250 250 L88 390 M250 250 L398 395"></path>
+            </svg>
+        </div>
+    </section>
+
+    <section class="metric-band">
+        <div><small>ACTIVE MEMBERS</small><strong th:text="${memberCount}">0</strong><span>已审核会员</span></div>
+        <div><small>MEDIA NETWORK</small><strong th:text="${mediaCount}">0</strong><span>独立媒体站</span></div>
+        <div><small>LIVE CAMPAIGNS</small><strong th:text="${campaignCount}">0</strong><span>实时投放活动</span></div>
+        <div><small>BILLING EVENTS</small><strong th:text="${eventCount}">0</strong><span>计费事件</span></div>
+    </section>
+
+    <section class="workflow" id="workflow">
+        <div class="section-intro">
+            <span class="eyebrow">PRECISION PIPELINE</span>
+            <h2>从一次浏览，到一次精准触达</h2>
+            <p>每个站点保持独立数据库，通过伙伴 API 完成最小必要的数据交换。</p>
+        </div>
+        <div class="flow-grid">
+            <article><span>01</span><i>◉</i><h3>浏览信号</h3><p>电商站实时上报商品品类、标签与匿名的访客标识。</p></article>
+            <article><span>02</span><i>⌁</i><h3>兴趣建模</h3><p>平台累计标签分值，并按时间进行衰减，让近期兴趣更重要。</p></article>
+            <article><span>03</span><i>◇</i><h3>智能匹配</h3><p>审核通过的广告按兴趣相关度、出价、预算和排期参与竞价。</p></article>
+            <article><span>04</span><i>◎</i><h3>媒体触达</h3><p>新闻、图文和视频媒体按自己的广告位请求并渲染原生广告。</p></article>
+            <article><span>05</span><i>¥</i><h3>事件结算</h3><p>媒体上报曝光和点击，平台幂等记账并更新广告主与媒体报表。</p></article>
+        </div>
+    </section>
+
+    <section class="ecosystem-section" id="ecosystem">
+        <div>
+            <span class="eyebrow">ONE ECOSYSTEM, FIVE SITES</span>
+            <h2>独立生长，<br>在生态中相遇。</h2>
+        </div>
+        <div class="ecosystem-grid">
+            <a href="http://localhost:8081"><span>SHOP / 01</span><strong>星河优选</strong><small>商品与兴趣起点 →</small></a>
+            <a href="http://localhost:8083"><span>NEWS / 02</span><strong>今日透镜</strong><small>新闻信息流媒体 →</small></a>
+            <a href="http://localhost:8084"><span>FEED / 03</span><strong>微风广场</strong><small>图文社交信息流 →</small></a>
+            <a href="http://localhost:8085"><span>VIDEO / 04</span><strong>片刻映像</strong><small>沉浸式短视频 →</small></a>
+        </div>
+    </section>
+
+    <section class="technology-section" id="technology">
+        <div class="tech-copy">
+            <span class="eyebrow">ARCHITECTURE NOTE</span>
+            <h2>一个平台，<br>五种数据主权。</h2>
+            <p>广告平台无法读取任何站点的后台数据库。电商、平台与三个媒体站各自拥有 SQLite 数据文件，跨域调用必须经过带伙伴密钥的 HTTP API。</p>
+        </div>
+        <div class="tech-diagram">
+            <div class="tech-center">AD<br>PLATFORM<small>REST + PARTNER KEY</small></div>
+            <div class="tech-node t1">ECOMMERCE<small>ecommerce.db</small></div>
+            <div class="tech-node t2">NEWS<small>news.db</small></div>
+            <div class="tech-node t3">FEED<small>feed.db</small></div>
+            <div class="tech-node t4">VIDEO<small>video.db</small></div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

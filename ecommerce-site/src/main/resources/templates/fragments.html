@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="header">
+    <a class="brand" href="/">
+        <span class="brand-mark">星</span>
+        <span><strong>星河优选</strong><small>STELLAR GOODS</small></span>
+    </a>
+    <nav>
+        <a href="/">发现好物</a>
+        <a href="/?category=手机数码">数码</a>
+        <a href="/?category=美妆个护">美妆</a>
+        <a th:if="${currentUser != null and currentUser.role == 'MERCHANT'}" href="/merchant">商家中心</a>
+    </nav>
+    <div class="header-actions">
+        <span class="visitor-pill" th:if="${visitorId != null}" th:text="'访客 · ' + ${#strings.substring(visitorId,0,8)}">访客</span>
+        <a class="ghost-button" th:if="${currentUser == null}" href="/login">登录</a>
+        <form th:if="${currentUser != null}" method="post" action="/logout">
+            <span class="user-name" th:text="${currentUser.displayName}">用户</span>
+            <button class="text-button" type="submit">退出</button>
+        </form>
+    </div>
+</header>
+
+<footer class="site-footer" th:fragment="footer">
+    <div>
+        <strong>星河优选</strong>
+        <p>独立电商站 · 商品与浏览行为只通过伙伴 API 流向广告平台</p>
+    </div>
+    <div class="ecosystem-links">
+        <span>生态入口</span>
+        <a href="http://localhost:8082">广告平台</a>
+        <a href="http://localhost:8083">今日透镜</a>
+        <a href="http://localhost:8084">微风广场</a>
+        <a href="http://localhost:8085">片刻映像</a>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,129 @@
+# 多站点广告精准投放生态圈
+
+这是一个由 **5 个独立 Spring Boot 应用**组成的广告生态演示项目：
+
+| 站点 | 端口 | 独立数据库 | 说明 |
+|---|---:|---|---|
+| 星河优选（电商） | 8081 | `data/ecommerce/ecommerce.db` | 商品、商家、浏览行为、广告素材与预算 |
+| 灯塔广告平台 | 8082 | `data/platform/platform.db` | 会员、审核、兴趣、投放、计费和结算 |
+| 今日透镜（新闻） | 8083 | `data/news/news.db` | 新闻内容与原生信息流广告 |
+| 微风广场（图文） | 8084 | `data/feed/feed.db` | 仿微博图文动态与广告卡片 |
+| 片刻映像（视频） | 8085 | `data/video/video.db` | 仿抖音沉浸式短视频与视频广告浮层 |
+
+## 核心设计
+
+- 五个应用拥有独立的启动类和 SQLite 数据源。
+- 各站点之间只通过 HTTP JSON API 交换数据，不共享 Repository、Entity 或数据库连接。
+- 电商站通过伙伴密钥向广告平台实时上报商品浏览事件。
+- 广告平台按“品类 + 标签”计算兴趣分，并按时间衰减。
+- 媒体站使用同一个匿名 `ecosystem_visitor` Cookie 请求广告。
+- 广告只从“已审核、运行中、预算和排期有效”的活动中匹配。
+- 匹配优先考虑近期兴趣相关度，同等相关度下比较出价。
+- 曝光和点击事件由媒体站回传，平台使用唯一事件编号做幂等结算。
+- 支持 CPM 与 CPC 两种计费方式，预算耗尽后自动暂停。
+
+## 技术栈
+
+- Java 21
+- Spring Boot 3.5.16
+- Spring MVC、Thymeleaf、Spring JDBC
+- SQLite + `sqlite-jdbc`
+- Maven Wrapper 未内置；IntelliJ IDEA 自带的 Maven 可直接使用
+- 原生 HTML/CSS/JavaScript，无在线 CDN 依赖
+
+## 在 IDEA 中运行
+
+1. 用 IDEA 打开根目录的 [pom.xml](./pom.xml)，选择 **Open as Project**。
+2. 将 Project SDK 设置为 JDK 21。本机已有：
+   `C:\Users\Y\.jdks\temurin-21.0.11`
+3. 等待 Maven 导入完成。
+4. 首次构建可执行根目录 Maven 的 `package`。
+5. 依次启动以下 Main Class：
+
+```text
+com.adx.ecommerce.EcommerceApplication
+com.adx.platform.PlatformApplication
+com.adx.news.NewsApplication
+com.adx.feed.FeedApplication
+com.adx.video.VideoApplication
+```
+
+项目也为这五个应用提供了 IDEA Run Configuration，位于 `.run/`。如果希望一次启动全部服务，可以运行项目根目录中的 `start-all.ps1`。
+
+首次启动时，五个应用会分别在 `data/` 下创建自己的数据库和演示数据。
+
+## 演示账号
+
+所有演示密码均为 `demo123`。
+
+| 站点 | 账号 | 角色 |
+|---|---|---|
+| 电商站 | `customer` | 消费者 |
+| 电商站 | `merchant` | 星河数码商家 |
+| 电商站 | `beauty` | 柔光美妆商家 |
+| 广告平台 | `admin` | 系统管理员 |
+| 广告平台 | `advertiser` | 星河数码广告投放商 |
+| 广告平台 | `beautyad` | 柔光美妆广告投放商 |
+| 广告平台 | `publisher` | 今日透镜广告位提供者 |
+| 广告平台 | `feedpub` | 微风广场广告位提供者 |
+| 广告平台 | `videopub` | 片刻映像广告位提供者 |
+
+## 精准投放演示
+
+1. 打开 <http://localhost:8081>，进入“星光 X1 Pro”详情页。
+2. 控制台会显示兴趣事件已经同步。
+3. 在同一浏览器打开 <http://localhost:8083>，新闻信息流会出现手机相关广告。
+4. 返回电商站浏览“云柔修护面霜”，再打开图文或视频站，广告会切换为美妆相关广告。
+5. 点击广告会先由媒体上报点击，再由平台跳回电商商品页。
+
+同一个浏览器的 `ecosystem_visitor` Cookie 用于关联匿名兴趣。平台只接收匿名访客标识和商品标签，不接收电商账号密码。
+
+## 广告申请与审核演示
+
+1. 使用 `merchant` 登录电商站，在商家中心选择商品、填写素材和预算并提交。
+2. 使用 `admin` 登录广告平台，在“广告审核”中通过或驳回。
+3. 使用 `advertiser` 登录广告平台，在投放工作台启动活动。
+4. 浏览对应品类商品后访问任一媒体站，新广告会参与兴趣匹配。
+5. 广告主后台可查看曝光、点击、点击率、消耗和预算进度。
+6. 广告位提供者后台可启停媒体广告位、设置参考 CPM 并查看收入和结算流水。
+
+## 主要伙伴 API
+
+所有伙伴 API 都要求请求头：
+
+```text
+X-Partner-Key: eco-platform-demo-key-2026
+```
+
+| 方法 | 路径 | 调用方 | 用途 |
+|---|---|---|---|
+| POST | `/api/tracking/product-view` | 电商站 | 上报商品浏览与兴趣 |
+| POST | `/api/partner/ads` | 电商站 | 提交广告素材和预算 |
+| GET | `/api/partner/ads/{id}/status` | 电商站 | 同步广告审核状态 |
+| POST | `/api/ads/request` | 媒体站 | 请求精准匹配广告 |
+| POST | `/api/ads/events` | 媒体站 | 上报曝光或点击 |
+| GET | `/api/ads/landing` | 媒体站 | 获取点击后的落地页 |
+
+## 数据库边界
+
+每个媒体站只保存自己的内容与广告事件回执。平台保存会员状态、兴趣档案、广告、活动、投放凭证和计费流水。跨站数据使用以下外部标识建立逻辑关联：
+
+```text
+merchantRef  = EM-001
+mediaRef     = MEDIA-NEWS / MEDIA-FEED / MEDIA-VIDEO
+productRef   = ECP-1
+visitorId    = 浏览器匿名 UUID
+```
+
+这些标识不是跨数据库外键。平台无法直接查询任何站点后台表。
+
+## 已验证链路
+
+- 五个模块 Maven 编译和打包通过。
+- 五个站点健康检查通过。
+- 新闻、图文、视频三个媒体站都能渲染广告。
+- 手机浏览兴趣可命中手机广告，美妆浏览兴趣可命中美妆广告。
+- 商家提交、管理员审核、投放商启动、媒体返回新广告的完整闭环通过。
+- 曝光成功结算 2 分，活动消耗和媒体收入同步更新。
+- 点击返回 302，并跳转到对应电商商品详情页。
+- 管理员页面、广告主页面、广告位提供者页面可正常访问。

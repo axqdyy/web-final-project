@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>投放工作台 · 灯塔广告平台</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="console-page">
+    <section class="console-heading">
+        <div><span class="eyebrow">ADVERTISER WORKSPACE</span><h1>投放工作台</h1><p th:text="${currentUser.memberName} + ' · ' + ${currentUser.displayName}">广告投放商</p></div>
+        <a class="primary-btn" href="http://localhost:8081/merchant">去电商站提交新广告 <span>↗</span></a>
+    </section>
+    <div class="flash success" th:if="${success}" th:text="${success}">操作成功</div>
+    <div class="flash error" th:if="${error}" th:text="${error}">操作失败</div>
+    <section class="stat-grid campaign-stats">
+        <article><span>运行活动</span><strong th:text="${runningCount}">0</strong><small>RUNNING</small></article>
+        <article><span>总曝光</span><strong th:text="${totalImpressions}">0</strong><small>IMPRESSIONS</small></article>
+        <article><span>总点击</span><strong th:text="${totalClicks}">0</strong><small>CLICKS</small></article>
+        <article class="accent"><span>总消耗</span><strong th:text="${totalSpent}">¥0</strong><small>BILLED COST</small></article>
+    </section>
+
+    <div class="section-title"><div><span class="eyebrow">CAMPAIGN CONTROL</span><h2>我的投放活动</h2></div><span>广告审核通过后即可启动</span></div>
+    <div class="campaign-grid">
+        <article class="campaign-card" th:each="campaign : ${campaigns}">
+            <div class="campaign-top">
+                <div class="campaign-icon" th:text="${#strings.substring(campaign.productName,0,1)}">产</div>
+                <div><span th:text="${campaign.productName}">商品</span><strong th:text="${campaign.title}">标题</strong></div>
+                <em th:class="'status ' + ${#strings.toLowerCase(campaign.status)}" th:text="${campaign.status}">状态</em>
+            </div>
+            <div class="review-state">
+                <span th:class="'status ' + ${#strings.toLowerCase(campaign.reviewStatus)}"
+                      th:text="'素材 ' + ${campaign.reviewStatus}">审核</span>
+                <span th:text="${campaign.billingType} + ' · 出价 ' + ${campaign.bid()}">计费</span>
+                <span th:text="${campaign.category}">品类</span>
+            </div>
+            <div class="campaign-kpis">
+                <div><span>曝光</span><strong th:text="${campaign.impressions}">0</strong></div>
+                <div><span>点击</span><strong th:text="${campaign.clicks}">0</strong></div>
+                <div><span>点击率</span><strong th:text="${campaign.ctr()}">0%</strong></div>
+                <div><span>已消耗</span><strong th:text="${campaign.spent()}">¥0</strong></div>
+            </div>
+            <div class="budget-track">
+                <div><span th:text="'预算 ' + ${campaign.budget()}">预算</span><span th:text="${#numbers.formatDecimal(campaign.progress(),1,1)} + '%'">0%</span></div>
+                <i><b th:style="'width:' + ${campaign.progress()} + '%'"></b></i>
+            </div>
+            <div class="media-tags"><span th:each="media : ${#strings.arraySplit(campaign.mediaCodes, ',')}" th:text="${media}">媒体</span></div>
+            <form class="inline-edit" method="post" th:action="@{/advertiser/campaigns/{id}/budget(id=${campaign.id})}">
+                <label>出价（元）<input name="bidYuan" type="number" step="0.01" min="0.01" th:value="${campaign.bidCents / 100.0}"></label>
+                <label>总预算（元）<input name="budgetYuan" type="number" step="0.01" min="1" th:value="${campaign.totalBudgetCents / 100.0}"></label>
+                <button class="tiny-btn" type="submit">保存</button>
+            </form>
+            <div class="campaign-actions">
+                <form th:if="${campaign.reviewStatus == 'APPROVED' and campaign.status != 'RUNNING'}"
+                      method="post" th:action="@{/advertiser/campaigns/{id}/launch(id=${campaign.id})}">
+                    <button class="small-btn" type="submit">启动活动</button>
+                </form>
+                <form th:if="${campaign.status == 'RUNNING'}"
+                      method="post" th:action="@{/advertiser/campaigns/{id}/pause(id=${campaign.id})}">
+                    <button class="small-btn danger" type="submit">暂停活动</button>
+                </form>
+                <span th:if="${campaign.reviewStatus == 'PENDING'}">等待平台管理员审核</span>
+            </div>
+        </article>
+        <div class="empty-console" th:if="${#lists.isEmpty(campaigns)}">
+            还没有投放活动。请先在电商商家中心创建广告。
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

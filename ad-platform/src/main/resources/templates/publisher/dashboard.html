@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>媒体运营台 · 灯塔广告平台</title>
+    <link rel="stylesheet" href="/css/platform.css">
+</head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="console-page">
+    <section class="console-heading">
+        <div><span class="eyebrow">PUBLISHER OPERATIONS</span><h1 th:text="${currentUser.memberName} + ' · 媒体运营台'">媒体运营台</h1><p>管理本媒体站广告位，查看曝光、点击与结算收入。</p></div>
+        <div class="heading-meta"><span class="live-dot"></span>媒体事件实时回传</div>
+    </section>
+    <div class="flash success" th:if="${success}" th:text="${success}">操作成功</div>
+    <section class="stat-grid publisher-stats">
+        <article><span>广告位</span><strong th:text="${slots.size()}">0</strong><small>ACTIVE INVENTORY</small></article>
+        <article><span>总曝光</span><strong th:text="${impressions}">0</strong><small>IMPRESSIONS</small></article>
+        <article><span>总点击</span><strong th:text="${clicks}">0</strong><small>CLICKS</small></article>
+        <article class="accent"><span>媒体收入</span><strong th:text="${revenue}">¥0</strong><small>SETTLED REVENUE</small></article>
+    </section>
+
+    <div class="section-title"><div><span class="eyebrow">AD INVENTORY</span><h2>广告位管理</h2></div><span>停用广告位后会立即拒绝新请求</span></div>
+    <div class="slot-grid">
+        <article class="slot-card" th:each="slot : ${slots}">
+            <div class="slot-preview">
+                <span th:text="${slot.format}">FORMAT</span>
+                <b>AD</b>
+                <small th:text="${slot.slotCode}">CODE</small>
+            </div>
+            <div class="slot-body">
+                <div><h3 th:text="${slot.slotName}">广告位</h3><em th:class="${slot.enabled ? 'status approved' : 'status disabled'}"
+                      th:text="${slot.enabled ? 'ENABLED' : 'DISABLED'}">状态</em></div>
+                <p th:text="${slot.format} + ' · ' + ${slot.slotCode}">格式</p>
+                <div class="slot-numbers">
+                    <div><span>曝光</span><strong th:text="${slot.impressions}">0</strong></div>
+                    <div><span>点击</span><strong th:text="${slot.clicks}">0</strong></div>
+                    <div><span>收入</span><strong th:text="${slot.revenue()}">¥0</strong></div>
+                </div>
+                <div class="slot-controls">
+                    <form method="post" th:action="@{/publisher/slots/{id}/toggle(id=${slot.id})}">
+                        <button class="small-btn" th:classappend="${slot.enabled ? ' danger' : ''}"
+                                th:text="${slot.enabled ? '停用广告位' : '启用广告位'}">切换</button>
+                    </form>
+                    <form method="post" th:action="@{/publisher/slots/{id}/price(id=${slot.id})}">
+                        <input name="baseCpmYuan" type="number" step="0.01" th:value="${slot.baseCpmCents / 100.0}">
+                        <button class="tiny-btn" type="submit">参考 CPM</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <section class="console-card table-card event-card">
+        <div class="card-head"><div><span class="eyebrow">SETTLEMENT STREAM</span><h2>最近结算事件</h2></div><span class="mono">IDEMPOTENT LEDGER</span></div>
+        <div class="data-table event-table">
+            <div class="data-row data-head"><span>事件</span><span>广告</span><span>广告位</span><span>费用</span><span>时间</span></div>
+            <div class="data-row" th:each="event : ${recentEvents}">
+                <span th:class="'event-type ' + ${#strings.toLowerCase(event.eventType)}" th:text="${event.eventType}">事件</span>
+                <strong th:text="${event.title}">广告</strong>
+                <span class="mono" th:text="${event.slotCode}">广告位</span>
+                <span th:text="${event.cost()}">费用</span>
+                <span class="mono" th:text="${#strings.substring(event.receivedAt,0,19)}">时间</span>
+            </div>
+            <div class="empty-console" th:if="${#lists.isEmpty(recentEvents)}">暂无结算事件，访问对应媒体站触发广告曝光。</div>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
