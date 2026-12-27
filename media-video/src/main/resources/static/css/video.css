@@ -120,3 +120,5 @@ button,input { font:inherit; }
     .video-op-stats { grid-template-columns:1fr; }
     .video-op-table { overflow-x:auto; }.vop-row { min-width:650px; }
 }
+
+.identity-form{display:grid;gap:8px;margin-top:12px}.identity-form label{font-size:8px;color:#9ca0a9;line-height:1.6}.identity-form input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:9px;background:#20232a;color:white;font-size:9px}.context-card button{border:0;border-radius:999px;background:var(--acid);color:#1b2018;padding:7px 11px;cursor:pointer;font-size:8px;margin-top:8px}.context-card small{display:block;color:#ff8b97;margin-top:6px}.context-card code{color:var(--acid);font-size:8px}

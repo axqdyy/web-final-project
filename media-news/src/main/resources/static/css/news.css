@@ -147,3 +147,5 @@ footer a:hover { color:#e2c87e; }
     .op-table { overflow-x:auto; }
     .op-row { min-width:650px; }
 }
+
+.visitor-trace form{display:grid;gap:8px;margin:10px 0}.visitor-trace input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:transparent;padding:9px;font:10px inherit}.visitor-trace button,.identity-form button{border:1px solid var(--ink);background:var(--ink);color:white;padding:8px 10px;border-radius:999px;cursor:pointer;font-size:9px}.visitor-trace strong{display:block;margin:7px 0}.visitor-trace small{color:var(--red)}

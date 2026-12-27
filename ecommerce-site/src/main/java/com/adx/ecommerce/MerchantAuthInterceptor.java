@@ -12,7 +12,7 @@ public class MerchantAuthInterceptor implements HandlerInterceptor {
             throws Exception {
         SessionUser user = (SessionUser) request.getSession().getAttribute("ecoUser");
         if (user == null) {
-            response.sendRedirect("/login?next=/merchant");
+            response.sendRedirect("/merchant/login");
             return false;
         }
         if (!"MERCHANT".equals(user.role())) {
@@ -22,6 +22,6 @@ public class MerchantAuthInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    public record SessionUser(long id, String username, String displayName, String role) {
+    public record SessionUser(long id, String username, String displayName, String role, String userUid) {
     }
 }

@@ -32,17 +32,84 @@ public class PartnerApiController {
         this.jdbc = jdbc;
     }
 
+    @PostMapping("/identity/register")
+    @Transactional
+    public Map<String, Object> register(@RequestBody IdentityRegisterRequest request) {
+        String phone = request.virtualPhone() == null ? "" : request.virtualPhone().trim();
+        String password = request.password() == null ? "" : request.password();
+        String displayName = safe(request.displayName());
+        if (!phone.matches("1\\d{10}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请输入 11 位虚拟手机号");
+        }
+        if (password.length() < 6) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "密码至少 6 位");
+        }
+        if (displayName.isBlank()) displayName = "新用户";
+        Integer exists = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM consumer_accounts WHERE virtual_phone=?", Integer.class, phone);
+        if (exists != null && exists > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "该虚拟手机号已经注册");
+        }
+        String uid;
+        do {
+            uid = "USR-" + UUID.randomUUID().toString().substring(0, 10).toUpperCase();
+        } while (consumerCount(uid) > 0);
+        jdbc.update("""
+                INSERT INTO consumer_accounts(user_uid,virtual_phone,password_hash,display_name,status,created_at)
+                VALUES(?,?,?,?,'ACTIVE',?)
+                """, uid, phone, Passwords.hash(password), displayName, Instant.now().toString());
+        return identityResponse(uid, phone, displayName);
+    }
+
+    @PostMapping("/identity/login")
+    public Map<String, Object> login(@RequestBody IdentityLoginRequest request) {
+        String phone = request.virtualPhone() == null ? "" : request.virtualPhone().trim();
+        List<IdentityAccount> accounts = jdbc.query("""
+                SELECT user_uid,virtual_phone,password_hash,display_name,status
+                FROM consumer_accounts WHERE virtual_phone=?
+                """, (rs, i) -> new IdentityAccount(rs.getString("user_uid"),
+                rs.getString("virtual_phone"), rs.getString("password_hash"),
+                rs.getString("display_name"), rs.getString("status")), phone);
+        if (accounts.isEmpty() || !Passwords.matches(request.password() == null ? "" : request.password(),
+                accounts.getFirst().passwordHash())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "虚拟手机号或密码不正确");
+        }
+        IdentityAccount account = accounts.getFirst();
+        if (!"ACTIVE".equals(account.status())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "账号已停用");
+        }
+        return identityResponse(account.userUid(), account.virtualPhone(), account.displayName());
+    }
+
+    @PostMapping("/identity/resolve")
+    public Map<String, Object> resolve(@RequestBody IdentityResolveRequest request) {
+        String phone = request.virtualPhone() == null ? "" : request.virtualPhone().trim();
+        if (blank(phone)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请输入虚拟手机号");
+        }
+        Map<String, Object> result = jdbc.query("""
+                SELECT user_uid,virtual_phone,display_name FROM consumer_accounts
+                WHERE virtual_phone=? AND status='ACTIVE'
+                """, rs -> rs.next() ? identityResponse(rs.getString("user_uid"),
+                rs.getString("virtual_phone"), rs.getString("display_name")) : null, phone);
+        if (result == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "没有找到该虚拟手机号账号");
+        }
+        return result;
+    }
+
     @PostMapping("/tracking/product-view")
     public Map<String, Object> track(@RequestBody ProductViewRequest request) {
-        if (blank(request.eventId()) || blank(request.visitorId()) || blank(request.productRef())) {
+        if (blank(request.eventId()) || blank(request.userUid()) || blank(request.productRef())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "行为事件参数不完整");
         }
-        boolean accepted = interests.recordBrowse(request.eventId().trim(), request.visitorId().trim(),
+        requireConsumer(request.userUid().trim());
+        boolean accepted = interests.recordBrowse(request.eventId().trim(), request.userUid().trim(),
                 request.productRef().trim(), safe(request.productName()), safe(request.category()),
                 String.join(",", request.tags() == null ? List.of() : request.tags()),
                 request.occurredAt() == null ? Instant.now().toString() : request.occurredAt());
         return Map.of("accepted", true, "duplicate", !accepted,
-                "profileTags", interests.effectiveScores(request.visitorId()).keySet());
+                "profileTags", interests.effectiveScores(request.userUid()).keySet());
     }
 
     @PostMapping("/partner/ads")
@@ -110,11 +177,12 @@ public class PartnerApiController {
     @PostMapping("/ads/request")
     public ResponseEntity<AdDeliveryService.DeliveryResult> requestAd(
             @RequestBody AdRequest request) {
-        if (blank(request.mediaRef()) || blank(request.slotCode()) || blank(request.visitorId())) {
+        if (blank(request.mediaRef()) || blank(request.slotCode()) || blank(request.userUid())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "广告请求参数不完整");
         }
+        requireConsumer(request.userUid().trim());
         AdDeliveryService.DeliveryResult result = delivery.deliver(
-                request.mediaRef().trim(), request.slotCode().trim(), request.visitorId().trim());
+                request.mediaRef().trim(), request.slotCode().trim(), request.userUid().trim());
         return result == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(result);
     }
 
@@ -144,6 +212,24 @@ public class PartnerApiController {
                 "campaigns", jdbc.queryForObject("SELECT COUNT(*) FROM campaigns", Integer.class));
     }
 
+    private void requireConsumer(String userUid) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM consumer_accounts WHERE user_uid=? AND status='ACTIVE'
+                """, Integer.class, userUid);
+        if (count == null || count == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "用户账号不存在或已停用");
+        }
+    }
+
+    private Integer consumerCount(String userUid) {
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM consumer_accounts WHERE user_uid=?", Integer.class, userUid);
+    }
+
+    private Map<String, Object> identityResponse(String userUid, String phone, String displayName) {
+        return Map.of("userUid", userUid, "virtualPhone", phone, "displayName", displayName);
+    }
+
     private static boolean blank(String value) {
         return value == null || value.isBlank();
     }
@@ -152,7 +238,20 @@ public class PartnerApiController {
         return value == null ? "" : value.trim();
     }
 
-    public record ProductViewRequest(String eventId, String visitorId, String productRef,
+    public record IdentityRegisterRequest(String virtualPhone, String password, String displayName) {
+    }
+
+    public record IdentityLoginRequest(String virtualPhone, String password) {
+    }
+
+    public record IdentityResolveRequest(String virtualPhone) {
+    }
+
+    private record IdentityAccount(String userUid, String virtualPhone, String passwordHash,
+                                   String displayName, String status) {
+    }
+
+    public record ProductViewRequest(String eventId, String userUid, String productRef,
                                      String productName, String category, List<String> tags,
                                      String occurredAt) {
     }
@@ -164,7 +263,7 @@ public class PartnerApiController {
                                   String submittedAt) {
     }
 
-    public record AdRequest(String mediaRef, String slotCode, String visitorId) {
+    public record AdRequest(String mediaRef, String slotCode, String userUid) {
     }
 
     public record AdEventRequest(String eventId, String eventType, String serveToken,

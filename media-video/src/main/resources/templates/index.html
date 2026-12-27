@@ -16,7 +16,7 @@
         <a href="http://localhost:8081"><i>◇</i><span>好物</span></a>
         <a href="/operator"><i>⌁</i><span>运营</span></a>
     </nav>
-    <div class="nav-visitor"><span>你的信号</span><code th:text="${#strings.substring(visitorId,0,8)}">visitor</code></div>
+    <div class="nav-visitor" th:if="${consumerUid != null}"><span>当前账号</span><code th:text="${consumerName}">用户</code></div>
 </aside>
 <header class="video-top">
     <a class="mobile-logo" href="/">片刻映像</a>
@@ -62,7 +62,7 @@
             </div>
         </article>
         <article class="video-card empty-ad" th:if="${ad == null}">
-            <div><span>NO LIVE CREATIVE</span><strong>此刻，让画面自己说话。</strong><p>广告平台没有返回可用投放。</p></div>
+            <div><span>NO LIVE CREATIVE</span><strong>此刻，让画面自己说话。</strong><p>用户尚未识别或平台暂时没有可用投放，请先用虚拟手机号识别账号。</p></div>
         </article>
 
         <article class="video-card" th:each="video, stat : ${videos}" th:if="${stat.index > 0}" th:classappend="' scene-' + ${stat.count + 1}">
@@ -88,8 +88,15 @@
         <div class="context-card">
             <span class="context-label">PRECISION FEED</span>
             <h3>兴趣决定了<br>下一段画面。</h3>
-            <p>片刻映像在自己的数据库中记录广告事件，并通过匿名访客标识向广告平台请求内容。</p>
-            <div class="signal-pulse"><i></i><i></i><i></i><span>LIVE</span></div>
+            <p th:if="${consumerUid != null}">当前用户 <strong th:text="${consumerName}">用户</strong>，账号 UID <code th:text="${consumerUid}">USR-...</code>。媒体站用该 UID 请求平台兴趣广告。</p>
+            <div class="signal-pulse" th:if="${consumerUid != null}"><i></i><i></i><i></i><span>LIVE</span></div>
+            <form class="identity-form" th:if="${consumerUid == null}" method="post" action="/identity">
+                <label>输入虚拟手机号查询广告平台账号</label>
+                <input name="phone" th:value="${phone}" placeholder="13800000001" required>
+                <button type="submit">识别用户</button>
+                <small th:if="${identityError != null}" th:text="${identityError}">账号不存在</small>
+            </form>
+            <form th:if="${consumerUid != null}" method="post" action="/identity/logout"><button type="submit">切换用户</button></form>
         </div>
         <div class="context-card">
             <span class="context-label">NOW TRENDING</span>

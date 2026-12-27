@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE TABLE IF NOT EXISTS product_views (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     event_id TEXT NOT NULL UNIQUE,
-    visitor_id TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
     product_id INTEGER NOT NULL,
     sync_status TEXT NOT NULL,
     sync_message TEXT,
@@ -59,5 +59,5 @@ CREATE TABLE IF NOT EXISTS ad_submissions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_products_merchant ON products(merchant_id);
-CREATE INDEX IF NOT EXISTS idx_views_visitor ON product_views(visitor_id);
+CREATE INDEX IF NOT EXISTS idx_views_user ON product_views(user_uid);
 CREATE INDEX IF NOT EXISTS idx_submissions_merchant ON ad_submissions(merchant_id);

@@ -1,6 +1,6 @@
 package com.adx.video;
 
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -35,8 +36,19 @@ public class VideoController {
     }
 
     @GetMapping("/")
-    public String home(HttpServletRequest request, Model model) {
-        String visitorId = (String) request.getAttribute(VisitorFilter.COOKIE_NAME);
+    public String home(@RequestParam(required = false) String phone, HttpSession session, Model model) {
+        String userUid = (String) session.getAttribute("consumerUid");
+        if (userUid == null && phone != null && !phone.isBlank()) {
+            AdPlatformClient.IdentityResult identity = platform.resolveIdentity(phone);
+            if (identity.found()) {
+                session.setAttribute("consumerUid", identity.userUid());
+                session.setAttribute("consumerPhone", identity.virtualPhone());
+                session.setAttribute("consumerName", identity.displayName());
+                return "redirect:/";
+            }
+            model.addAttribute("identityError", identity.displayName());
+            model.addAttribute("phone", phone);
+        }
         model.addAttribute("videos", List.of(
                 new VideoPost("山野放映室", "在风里等一场日落", "#旅行 #治愈系风景", "126.8万",
                         "32.4万", "日落", "01"),
@@ -47,27 +59,50 @@ public class VideoController {
                 new VideoPost("小满去运动", "沿着江边跑进秋天", "#跑步 #运动日常", "31.6万",
                         "6.3万", "奔跑", "04")
         ));
-        model.addAttribute("ad", platform.request(slotCode, visitorId));
-        model.addAttribute("visitorId", visitorId);
+        model.addAttribute("ad", userUid == null ? null : platform.request(slotCode, userUid));
+        model.addAttribute("consumerUid", userUid);
+        model.addAttribute("consumerName", session.getAttribute("consumerName"));
+        model.addAttribute("consumerPhone", session.getAttribute("consumerPhone"));
         return "index";
+    }
+
+    @PostMapping("/identity")
+    public String identify(@RequestParam String phone, HttpSession session, RedirectAttributes redirect) {
+        AdPlatformClient.IdentityResult identity = platform.resolveIdentity(phone);
+        if (!identity.found()) {
+            redirect.addFlashAttribute("identityError", identity.displayName());
+            redirect.addFlashAttribute("phone", phone);
+            return "redirect:/";
+        }
+        session.setAttribute("consumerUid", identity.userUid());
+        session.setAttribute("consumerPhone", identity.virtualPhone());
+        session.setAttribute("consumerName", identity.displayName());
+        return "redirect:/";
+    }
+
+    @PostMapping("/identity/logout")
+    public String logout(HttpSession session) {
+        session.removeAttribute("consumerUid");
+        session.removeAttribute("consumerPhone");
+        session.removeAttribute("consumerName");
+        return "redirect:/";
     }
 
     @PostMapping("/api/impression")
     @ResponseBody
-    public Map<String, Object> impression(@RequestBody EventRequest event,
-                                          HttpServletRequest request) {
-        String visitorId = (String) request.getAttribute(VisitorFilter.COOKIE_NAME);
-        AdPlatformClient.EventResult result = record("IMPRESSION", event, visitorId);
+    public Map<String, Object> impression(@RequestBody EventRequest event, HttpSession session) {
+        String userUid = (String) session.getAttribute("consumerUid");
+        if (userUid == null) return Map.of("accepted", false, "costCents", 0, "message", "用户未登录");
+        AdPlatformClient.EventResult result = record("IMPRESSION", event, userUid);
         return Map.of("accepted", result.accepted(), "costCents", result.costCents(),
                 "message", result.message());
     }
 
     @GetMapping("/ad/click")
     public ResponseEntity<Void> click(@RequestParam String token, @RequestParam long adId,
-                                      @RequestParam long campaignId,
-                                      HttpServletRequest request) {
-        String visitorId = (String) request.getAttribute(VisitorFilter.COOKIE_NAME);
-        record("CLICK", new EventRequest(token, adId, campaignId), visitorId);
+                                      @RequestParam long campaignId, HttpSession session) {
+        String userUid = (String) session.getAttribute("consumerUid");
+        if (userUid != null) record("CLICK", new EventRequest(token, adId, campaignId), userUid);
         String landing = platform.landingUrl(token);
         HttpHeaders headers = new HttpHeaders();
         headers.setLocation(URI.create(landing == null ? "http://localhost:8081" : landing));
@@ -97,7 +132,7 @@ public class VideoController {
         return Map.of("site", "media-video", "status", "UP");
     }
 
-    private AdPlatformClient.EventResult record(String type, EventRequest event, String visitorId) {
+    private AdPlatformClient.EventResult record(String type, EventRequest event, String userUid) {
         String eventId = UUID.randomUUID().toString();
         String occurredAt = Instant.now().toString();
         AdPlatformClient.EventResult result = platform.report(eventId, type, event.serveToken(), occurredAt);
@@ -105,7 +140,7 @@ public class VideoController {
                 INSERT INTO media_events(event_id,ad_id,campaign_id,serve_token,slot_code,event_type,
                     cost_cents,platform_message,created_at) VALUES(?,?,?,?,?,?,?,?,?)
                 """, eventId, event.adId(), event.campaignId(), event.serveToken(), slotCode,
-                type, result.costCents(), result.message() + " / " + visitorId, occurredAt);
+                type, result.costCents(), result.message() + " / " + userUid, occurredAt);
         return result;
     }
 

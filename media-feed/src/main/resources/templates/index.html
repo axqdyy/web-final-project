@@ -80,11 +80,20 @@
         </div>
     </section>
     <aside class="feed-right">
-        <div class="signal-card">
-            <span>YOUR SIGNAL</span>
-            <div class="signal-wave"><i></i><i></i><i></i><i></i></div>
-            <code th:text="${#strings.substring(visitorId,0,18)}">visitor</code>
-            <p>媒体只发送匿名访客标识与广告位信息，广告平台据此匹配电商浏览兴趣。</p>
+        <div class="signal-card identity-card">
+            <span>CONSUMER ACCOUNT</span>
+            <div th:if="${consumerUid != null}">
+                <strong th:text="${consumerName}">用户</strong>
+                <code th:text="${consumerUid}">USR-...</code>
+                <p th:text="'虚拟手机号：' + ${consumerPhone}">虚拟手机号</p>
+                <form method="post" action="/identity/logout"><button type="submit">切换用户</button></form>
+            </div>
+            <form th:if="${consumerUid == null}" method="post" action="/identity">
+                <label>输入虚拟手机号查询广告平台账号</label>
+                <input name="phone" th:value="${phone}" placeholder="13800000001" required>
+                <button type="submit">识别用户并匹配广告</button>
+                <small th:if="${identityError != null}" th:text="${identityError}">账号不存在</small>
+            </form>
         </div>
         <div class="hot-card">
             <span>广场热搜</span>

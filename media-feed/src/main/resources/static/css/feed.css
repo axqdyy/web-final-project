@@ -127,3 +127,5 @@ footer div { margin-left:auto; display:flex; gap:17px; flex-wrap:wrap; font-size
     .op-numbers { grid-template-columns:1fr; }
     .op-list { overflow-x:auto; }.op-list-row { min-width:620px; }
 }
+
+.identity-card form{display:grid;gap:8px;margin-top:10px}.identity-card label{font-size:8px;color:var(--muted);line-height:1.6}.identity-card input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:9px;background:#f7f7f4}.identity-card button{border:0;border-radius:999px;background:var(--ink);color:white;padding:7px 10px;cursor:pointer;font-size:8px}.identity-card strong{display:block;margin:8px 0;font-size:13px}.identity-card small{color:#b74656}

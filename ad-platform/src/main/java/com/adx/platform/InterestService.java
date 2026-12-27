@@ -18,7 +18,7 @@ public class InterestService {
         this.jdbc = jdbc;
     }
 
-    public boolean recordBrowse(String eventId, String visitorId, String productRef,
+    public boolean recordBrowse(String eventId, String userUid, String productRef,
                                 String productName, String category, String tags, String occurredAt) {
         Integer exists = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM browse_events WHERE event_id=?", Integer.class, eventId);
@@ -26,59 +26,59 @@ public class InterestService {
             return false;
         }
         jdbc.update("""
-                INSERT INTO browse_events(event_id,visitor_id,product_ref,product_name,category,
+                INSERT INTO browse_events(event_id,user_uid,product_ref,product_name,category,
                     tags,occurred_at,received_at)
                 VALUES(?,?,?,?,?,?,?,?)
-                """, eventId, visitorId, productRef, productName, category, tags,
+                """, eventId, userUid, productRef, productName, category, tags,
                 occurredAt, Instant.now().toString());
-        upsert(visitorId, category, 2.6);
+        upsert(userUid, category, 2.6);
         Arrays.stream(tags.split(",")).map(String::trim).filter(s -> !s.isBlank())
-                .forEach(tag -> upsert(visitorId, tag, 1.8));
+                .forEach(tag -> upsert(userUid, tag, 1.8));
         return true;
     }
 
-    public void upsert(String visitorId, String tag, double increment) {
+    public void upsert(String userUid, String tag, double increment) {
         String now = Instant.now().toString();
         jdbc.update("""
-                INSERT INTO interest_scores(visitor_id,tag,score,updated_at)
+                INSERT INTO interest_scores(user_uid,tag,score,updated_at)
                 VALUES(?,?,?,?)
-                ON CONFLICT(visitor_id,tag) DO UPDATE SET
+                ON CONFLICT(user_uid,tag) DO UPDATE SET
                     score=ROUND(interest_scores.score * 0.93 + excluded.score, 4),
                     updated_at=excluded.updated_at
-                """, visitorId, tag.trim(), increment, now);
+                """, userUid, tag.trim(), increment, now);
     }
 
-    public void setScore(String visitorId, String tag, double score) {
+    public void setScore(String userUid, String tag, double score) {
         jdbc.update("""
-                INSERT INTO interest_scores(visitor_id,tag,score,updated_at) VALUES(?,?,?,?)
-                ON CONFLICT(visitor_id,tag) DO UPDATE SET score=excluded.score,updated_at=excluded.updated_at
-                """, visitorId, tag.trim(), score, Instant.now().toString());
+                INSERT INTO interest_scores(user_uid,tag,score,updated_at) VALUES(?,?,?,?)
+                ON CONFLICT(user_uid,tag) DO UPDATE SET score=excluded.score,updated_at=excluded.updated_at
+                """, userUid, tag.trim(), score, Instant.now().toString());
     }
 
-    public Map<String, Double> effectiveScores(String visitorId) {
+    public Map<String, Double> effectiveScores(String userUid) {
         Map<String, Double> result = new LinkedHashMap<>();
-        jdbc.query("SELECT tag,score,updated_at FROM interest_scores WHERE visitor_id=? ORDER BY score DESC",
+        jdbc.query("SELECT tag,score,updated_at FROM interest_scores WHERE user_uid=? ORDER BY score DESC",
                 rs -> {
                     double ageDays = Math.max(0, Duration.between(
                             Instant.parse(rs.getString("updated_at")), Instant.now()).toHours() / 24.0);
                     double decay = Math.exp(-ageDays / 30.0);
                     result.put(rs.getString("tag"), rs.getDouble("score") * decay);
-                }, visitorId);
+                }, userUid);
         return result;
     }
 
     public List<InterestRow> profiles() {
         return jdbc.query("""
-                SELECT visitor_id,tag,score,updated_at FROM interest_scores
-                ORDER BY visitor_id,score DESC
-                """, (rs, i) -> new InterestRow(rs.getString("visitor_id"), rs.getString("tag"),
+                SELECT user_uid,tag,score,updated_at FROM interest_scores
+                ORDER BY user_uid,score DESC
+                """, (rs, i) -> new InterestRow(rs.getString("user_uid"), rs.getString("tag"),
                 rs.getDouble("score"), rs.getString("updated_at")));
     }
 
-    public void delete(String visitorId, String tag) {
-        jdbc.update("DELETE FROM interest_scores WHERE visitor_id=? AND tag=?", visitorId, tag);
+    public void delete(String userUid, String tag) {
+        jdbc.update("DELETE FROM interest_scores WHERE user_uid=? AND tag=?", userUid, tag);
     }
 
-    public record InterestRow(String visitorId, String tag, double score, String updatedAt) {
+    public record InterestRow(String userUid, String tag, double score, String updatedAt) {
     }
 }

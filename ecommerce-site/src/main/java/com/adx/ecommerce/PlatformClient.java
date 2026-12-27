@@ -5,6 +5,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,7 @@ public class PlatformClient {
         this.partnerKey = partnerKey;
     }
 
-    public SyncResult trackProductView(String eventId, String visitorId, long productId,
+    public SyncResult trackProductView(String eventId, String userUid, long productId,
                                        String productRef, String productName, String category,
                                        List<String> tags, String occurredAt) {
         try {
@@ -31,7 +32,7 @@ public class PlatformClient {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of(
                             "eventId", eventId,
-                            "visitorId", visitorId,
+                            "userUid", userUid,
                             "productRef", productRef,
                             "productName", productName,
                             "category", category,
@@ -43,6 +44,45 @@ public class PlatformClient {
             return new SyncResult(true, response == null ? "已同步" : "兴趣档案已更新");
         } catch (Exception ex) {
             return new SyncResult(false, concise(ex));
+        }
+    }
+
+    public IdentityResult loginConsumer(String virtualPhone, String password) {
+        return identityCall("/api/identity/login", Map.of(
+                "virtualPhone", virtualPhone, "password", password));
+    }
+
+    public IdentityResult registerConsumer(String virtualPhone, String password, String displayName) {
+        return identityCall("/api/identity/register", Map.of(
+                "virtualPhone", virtualPhone, "password", password, "displayName", displayName));
+    }
+
+    public IdentityResult resolveConsumer(String virtualPhone) {
+        return identityCall("/api/identity/resolve", Map.of("virtualPhone", virtualPhone));
+    }
+
+    private IdentityResult identityCall(String path, Map<String, Object> body) {
+        try {
+            Map<String, Object> response = restClient.post().uri(path)
+                    .header("X-Partner-Key", partnerKey)
+                    .contentType(MediaType.APPLICATION_JSON).body(body)
+                    .retrieve().body(new ParameterizedTypeReference<>() {
+                    });
+            if (response == null || response.get("userUid") == null) {
+                return IdentityResult.failed("账号平台未返回用户编号");
+            }
+            return new IdentityResult(true, String.valueOf(response.get("userUid")),
+                    String.valueOf(response.get("virtualPhone")),
+                    String.valueOf(response.get("displayName")), "成功");
+        } catch (RestClientResponseException ex) {
+            int status = ex.getStatusCode().value();
+            if (status == 409) return IdentityResult.failed("该虚拟手机号已经注册");
+            if (status == 401) return IdentityResult.failed("虚拟手机号或密码不正确");
+            if (status == 404) return IdentityResult.failed("没有找到该虚拟手机号账号");
+            if (status == 403) return IdentityResult.failed("账号已停用");
+            return IdentityResult.failed("账号请求失败，请检查输入或稍后重试");
+        } catch (Exception ex) {
+            return IdentityResult.failed(concise(ex));
         }
     }
 
@@ -102,6 +142,10 @@ public class PlatformClient {
             return "广告平台暂时不可达";
         }
         return message.length() > 120 ? message.substring(0, 120) : message;
+    }
+
+    public record IdentityResult(boolean success, String userUid, String virtualPhone, String displayName, String message) {
+        static IdentityResult failed(String message) { return new IdentityResult(false, null, null, null, message); }
     }
 
     public record SyncResult(boolean success, String message) {

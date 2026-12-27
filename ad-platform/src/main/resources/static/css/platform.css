@@ -412,3 +412,5 @@ button, input, select { font: inherit; }
     .slot-card { grid-template-columns:1fr; }
     .slot-preview { min-height:140px; }
 }
+
+.status.active{color:#347145;background:#e5f2e7}

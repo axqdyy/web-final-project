@@ -62,25 +62,29 @@ public class StoreController {
     }
 
     @GetMapping("/products/{id}")
-    public String product(@PathVariable long id, HttpServletRequest request, Model model) {
+    public String product(@PathVariable long id, HttpServletRequest request, HttpSession session, Model model) {
         Product product = jdbc.query("SELECT * FROM products WHERE id=? AND active=1",
                 productMapper(), id).stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        String visitorId = (String) request.getAttribute(VisitorFilter.COOKIE_NAME);
+        SessionUser sessionUser = (SessionUser) session.getAttribute("ecoUser");
+        if (sessionUser == null || sessionUser.userUid() == null) {
+            return "redirect:/login?next=/products/" + id;
+        }
+        String userUid = sessionUser.userUid();
         String eventId = UUID.randomUUID().toString();
         String occurredAt = Instant.now().toString();
         jdbc.update("""
-                INSERT INTO product_views(event_id,visitor_id,product_id,sync_status,sync_message,viewed_at)
+                INSERT INTO product_views(event_id,user_uid,product_id,sync_status,sync_message,viewed_at)
                 VALUES(?,?,?,'PENDING','正在同步',?)
-                """, eventId, visitorId, product.id(), occurredAt);
-        PlatformClient.SyncResult result = syncView(eventId, visitorId, product, occurredAt);
+                """, eventId, userUid, product.id(), occurredAt);
+        PlatformClient.SyncResult result = syncView(eventId, userUid, product, occurredAt);
 
         model.addAttribute("product", product);
         model.addAttribute("tagList", splitTags(product.tags()));
         model.addAttribute("syncStatus", result.success() ? "已同步至广告平台" : "本地已记录，将自动重试");
         model.addAttribute("syncMessage", result.message());
-        model.addAttribute("visitorId", visitorId);
+        model.addAttribute("userUid", userUid);
         addCommon(model, request);
         return "product";
     }
@@ -94,26 +98,71 @@ public class StoreController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam String username, @RequestParam String password,
+    public String login(@RequestParam String phone, @RequestParam String password,
                         @RequestParam(required = false) String next,
                         HttpSession session, Model model, HttpServletRequest request) {
-        List<AuthRow> rows = jdbc.query("SELECT id,username,password_hash,display_name,role FROM users WHERE username=?",
-                (rs, i) -> new AuthRow(rs.getLong("id"), rs.getString("username"),
-                        rs.getString("password_hash"), rs.getString("display_name"),
-                        rs.getString("role")), username.trim());
-        if (rows.isEmpty() || !Passwords.matches(password, rows.getFirst().passwordHash())) {
-            model.addAttribute("error", "账号或密码不正确");
+        PlatformClient.IdentityResult result = platform.loginConsumer(phone.trim(), password);
+        if (!result.success()) {
+            model.addAttribute("error", result.message());
+            model.addAttribute("phone", phone);
             model.addAttribute("next", next == null ? "" : next);
             addCommon(model, request);
             return "login";
         }
+        session.setAttribute("ecoUser", new SessionUser(0L, result.virtualPhone(),
+                result.displayName(), "CUSTOMER", result.userUid()));
+        return next != null && next.startsWith("/") ? "redirect:" + next : "redirect:/";
+    }
+
+    @GetMapping("/register")
+    public String registerPage(@RequestParam(required = false) String next,
+                               HttpServletRequest request, Model model) {
+        model.addAttribute("next", next == null ? "" : next);
+        addCommon(model, request);
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String register(@RequestParam String phone, @RequestParam String password,
+                           @RequestParam String displayName,
+                           @RequestParam(required = false) String next,
+                           HttpSession session, Model model, HttpServletRequest request) {
+        PlatformClient.IdentityResult result = platform.registerConsumer(
+                phone.trim(), password, displayName.trim());
+        if (!result.success()) {
+            model.addAttribute("error", result.message());
+            model.addAttribute("phone", phone);
+            model.addAttribute("displayName", displayName);
+            model.addAttribute("next", next == null ? "" : next);
+            addCommon(model, request);
+            return "register";
+        }
+        session.setAttribute("ecoUser", new SessionUser(0L, result.virtualPhone(),
+                result.displayName(), "CUSTOMER", result.userUid()));
+        return "redirect:/";
+    }
+
+    @GetMapping("/merchant/login")
+    public String merchantLoginPage(Model model) {
+        return "merchant-login";
+    }
+
+    @PostMapping("/merchant/login")
+    public String merchantLogin(@RequestParam String username, @RequestParam String password,
+                                HttpSession session, Model model) {
+        List<AuthRow> rows = jdbc.query("SELECT id,username,password_hash,display_name,role FROM users WHERE username=?",
+                (rs, i) -> new AuthRow(rs.getLong("id"), rs.getString("username"),
+                        rs.getString("password_hash"), rs.getString("display_name"),
+                        rs.getString("role")), username.trim());
+        if (rows.isEmpty() || !Passwords.matches(password, rows.getFirst().passwordHash())
+                || !"MERCHANT".equals(rows.getFirst().role())) {
+            model.addAttribute("error", "商家账号或密码不正确");
+            return "merchant-login";
+        }
         AuthRow row = rows.getFirst();
         session.setAttribute("ecoUser",
-                new SessionUser(row.id(), row.username(), row.displayName(), row.role()));
-        if (next != null && next.startsWith("/")) {
-            return "redirect:" + next;
-        }
-        return "MERCHANT".equals(row.role()) ? "redirect:/merchant" : "redirect:/";
+                new SessionUser(row.id(), row.username(), row.displayName(), row.role(), null));
+        return "redirect:/merchant";
     }
 
     @PostMapping("/logout")
@@ -209,12 +258,12 @@ public class StoreController {
     @Scheduled(fixedDelay = 15_000, initialDelay = 20_000)
     public void retryFailedViews() {
         jdbc.query("""
-                SELECT v.event_id,v.visitor_id,v.viewed_at,p.* FROM product_views v
+                SELECT v.event_id,v.user_uid,v.viewed_at,p.* FROM product_views v
                 JOIN products p ON p.id=v.product_id WHERE v.sync_status='FAILED'
                 ORDER BY v.id LIMIT 20
                 """, (rs, i) -> new RetryView(rs.getString("event_id"),
-                rs.getString("visitor_id"), rs.getString("viewed_at"), mapProduct(rs)))
-                .forEach(view -> syncView(view.eventId(), view.visitorId(),
+                rs.getString("user_uid"), rs.getString("viewed_at"), mapProduct(rs)))
+                .forEach(view -> syncView(view.eventId(), view.userUid(),
                         view.product(), view.viewedAt()));
     }
 
@@ -225,9 +274,9 @@ public class StoreController {
                 "products", jdbc.queryForObject("SELECT COUNT(*) FROM products", Integer.class));
     }
 
-    private PlatformClient.SyncResult syncView(String eventId, String visitorId,
+    private PlatformClient.SyncResult syncView(String eventId, String userUid,
                                                 Product product, String occurredAt) {
-        PlatformClient.SyncResult result = platform.trackProductView(eventId, visitorId, product.id(),
+        PlatformClient.SyncResult result = platform.trackProductView(eventId, userUid, product.id(),
                 "ECP-" + product.id(), product.name(), product.category(),
                 splitTags(product.tags()), occurredAt);
         jdbc.update("UPDATE product_views SET sync_status=?,sync_message=? WHERE event_id=?",
@@ -253,7 +302,11 @@ public class StoreController {
     private void addCommon(Model model, HttpServletRequest request) {
         Object user = request.getSession().getAttribute("ecoUser");
         model.addAttribute("currentUser", user);
-        model.addAttribute("visitorId", request.getAttribute(VisitorFilter.COOKIE_NAME));
+        if (user instanceof SessionUser sessionUser && sessionUser.userUid() != null) {
+            model.addAttribute("consumerUid", sessionUser.userUid());
+            model.addAttribute("consumerPhone", sessionUser.username());
+            model.addAttribute("consumerName", sessionUser.displayName());
+        }
     }
 
     private Merchant merchantFor(long userId) {
@@ -317,7 +370,7 @@ public class StoreController {
                            String displayName, String role) {
     }
 
-    private record RetryView(String eventId, String visitorId, String viewedAt, Product product) {
+    private record RetryView(String eventId, String userUid, String viewedAt, Product product) {
     }
 
     private record StatusTarget(long id, String platformAdId) {

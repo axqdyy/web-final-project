@@ -2,9 +2,12 @@ package com.adx.ecommerce;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Component;
 
+import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -12,26 +15,27 @@ import java.util.List;
 @Component
 public class DataInitializer implements ApplicationRunner {
     private final JdbcTemplate jdbc;
+    private final DataSource dataSource;
 
-    public DataInitializer(JdbcTemplate jdbc) {
+    public DataInitializer(JdbcTemplate jdbc, DataSource dataSource) {
         this.jdbc = jdbc;
+        this.dataSource = dataSource;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        migrateLegacyViews();
+        new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM users", Integer.class);
         if (count != null && count > 0) {
             return;
         }
 
         jdbc.update("INSERT INTO users(username,password_hash,display_name,role) VALUES(?,?,?,?)",
-                "customer", Passwords.hash("demo123"), "许可", "CUSTOMER");
-        jdbc.update("INSERT INTO users(username,password_hash,display_name,role) VALUES(?,?,?,?)",
                 "merchant", Passwords.hash("demo123"), "星河数码运营", "MERCHANT");
         jdbc.update("INSERT INTO users(username,password_hash,display_name,role) VALUES(?,?,?,?)",
                 "beauty", Passwords.hash("demo123"), "柔光美妆运营", "MERCHANT");
 
-        long customerId = idByUsername("customer");
         long merchantId = idByUsername("merchant");
         long beautyId = idByUsername("beauty");
         jdbc.update("INSERT INTO merchants(user_id,external_ref,company_name) VALUES(?,?,?)",
@@ -71,6 +75,31 @@ public class DataInitializer implements ApplicationRunner {
                     VALUES(?,?,?,?,?,?,?,?,?,1,?)
                     """, p);
         }
+    }
+
+    private void migrateLegacyViews() {
+        if (!tableExists("product_views")) return;
+        boolean old = columnExists("product_views", "visitor_id");
+        if (old && !columnExists("product_views", "user_uid")) {
+            jdbc.execute("ALTER TABLE product_views RENAME COLUMN visitor_id TO user_uid");
+        }
+        if (old) {
+            jdbc.update("DELETE FROM product_views");
+        }
+    }
+
+    private boolean tableExists(String table) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", Integer.class, table);
+        return count != null && count > 0;
+    }
+
+    private boolean columnExists(String table, String column) {
+        final boolean[] found = {false};
+        jdbc.query("PRAGMA table_info(" + table + ")", rs -> {
+            if (column.equals(rs.getString("name"))) found[0] = true;
+        });
+        return found[0];
     }
 
     private long idByUsername(String username) {

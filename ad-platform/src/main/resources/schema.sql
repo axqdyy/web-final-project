@@ -18,6 +18,16 @@ CREATE TABLE IF NOT EXISTS platform_users (
     FOREIGN KEY (member_id) REFERENCES members(id)
 );
 
+CREATE TABLE IF NOT EXISTS consumer_accounts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_uid TEXT NOT NULL UNIQUE,
+    virtual_phone TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DISABLED')),
+    created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS ad_slots (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     media_ref TEXT NOT NULL,
@@ -32,7 +42,7 @@ CREATE TABLE IF NOT EXISTS ad_slots (
 CREATE TABLE IF NOT EXISTS browse_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     event_id TEXT NOT NULL UNIQUE,
-    visitor_id TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
     product_ref TEXT NOT NULL,
     product_name TEXT NOT NULL,
     category TEXT NOT NULL,
@@ -43,11 +53,11 @@ CREATE TABLE IF NOT EXISTS browse_events (
 
 CREATE TABLE IF NOT EXISTS interest_scores (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    visitor_id TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
     tag TEXT NOT NULL,
     score REAL NOT NULL,
     updated_at TEXT NOT NULL,
-    UNIQUE (visitor_id, tag)
+    UNIQUE (user_uid, tag)
 );
 
 CREATE TABLE IF NOT EXISTS ads (
@@ -100,7 +110,7 @@ CREATE TABLE IF NOT EXISTS ad_serves (
     ad_id INTEGER NOT NULL,
     media_ref TEXT NOT NULL,
     slot_code TEXT NOT NULL,
-    visitor_id TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
     served_at TEXT NOT NULL,
     FOREIGN KEY (campaign_id) REFERENCES campaigns(id),
     FOREIGN KEY (ad_id) REFERENCES ads(id)
@@ -114,7 +124,7 @@ CREATE TABLE IF NOT EXISTS ad_events (
     ad_id INTEGER NOT NULL,
     media_ref TEXT NOT NULL,
     slot_code TEXT NOT NULL,
-    visitor_id TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
     event_type TEXT NOT NULL CHECK (event_type IN ('IMPRESSION', 'CLICK')),
     cost_cents INTEGER NOT NULL,
     occurred_at TEXT NOT NULL,
@@ -123,7 +133,9 @@ CREATE TABLE IF NOT EXISTS ad_events (
     FOREIGN KEY (campaign_id) REFERENCES campaigns(id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_interests_visitor ON interest_scores(visitor_id);
-CREATE INDEX IF NOT EXISTS idx_browse_visitor ON browse_events(visitor_id);
+CREATE INDEX IF NOT EXISTS idx_interests_user ON interest_scores(user_uid);
+CREATE INDEX IF NOT EXISTS idx_browse_user ON browse_events(user_uid);
+CREATE INDEX IF NOT EXISTS idx_serves_user ON ad_serves(user_uid);
+CREATE INDEX IF NOT EXISTS idx_events_user ON ad_events(user_uid);
 CREATE INDEX IF NOT EXISTS idx_campaign_status ON campaigns(status);
 CREATE INDEX IF NOT EXISTS idx_event_campaign ON ad_events(campaign_id, event_type);

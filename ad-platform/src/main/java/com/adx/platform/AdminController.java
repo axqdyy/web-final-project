@@ -94,6 +94,29 @@ public class AdminController {
         return "redirect:/admin/ads";
     }
 
+    @GetMapping("/admin/accounts")
+    public String accountPage(HttpSession session, Model model) {
+        model.addAttribute("currentUser", session.getAttribute("platformUser"));
+        model.addAttribute("accounts", jdbc.query("""
+                SELECT id,user_uid,virtual_phone,display_name,status,created_at
+                FROM consumer_accounts ORDER BY id DESC
+                """, (rs, i) -> new ConsumerAccount(rs.getLong("id"), rs.getString("user_uid"),
+                rs.getString("virtual_phone"), rs.getString("display_name"),
+                rs.getString("status"), rs.getString("created_at"))));
+        return "admin/accounts";
+    }
+
+    @PostMapping("/admin/accounts/{id}/status")
+    public String accountStatus(@PathVariable long id, @RequestParam String status,
+                                RedirectAttributes redirect) {
+        if (!Set.of("ACTIVE", "DISABLED").contains(status)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "无效账号状态");
+        }
+        jdbc.update("UPDATE consumer_accounts SET status=? WHERE id=?", status, id);
+        redirect.addFlashAttribute("success", "用户账号状态已更新");
+        return "redirect:/admin/accounts";
+    }
+
     @GetMapping("/admin/profiles")
     public String profiles(HttpSession session, Model model) {
         model.addAttribute("currentUser", session.getAttribute("platformUser"));
@@ -101,26 +124,26 @@ public class AdminController {
         model.addAttribute("recentBrowse", jdbc.query("""
                 SELECT * FROM browse_events ORDER BY id DESC LIMIT 30
                 """, (rs, i) -> new BrowseRow(rs.getString("event_id"),
-                rs.getString("visitor_id"), rs.getString("product_name"),
+                rs.getString("user_uid"), rs.getString("product_name"),
                 rs.getString("category"), rs.getString("tags"), rs.getString("occurred_at"))));
         return "admin/profiles";
     }
 
     @PostMapping("/admin/profiles/tag")
-    public String updateInterest(@RequestParam String visitorId, @RequestParam String tag,
+    public String updateInterest(@RequestParam String userUid, @RequestParam String tag,
                                  @RequestParam double score, RedirectAttributes redirect) {
         if (tag.isBlank() || score < 0 || score > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "兴趣值应在 0 到 100 之间");
         }
-        interests.setScore(visitorId, tag, score);
+        interests.setScore(userUid, tag, score);
         redirect.addFlashAttribute("success", "兴趣标签已维护");
         return "redirect:/admin/profiles";
     }
 
     @PostMapping("/admin/profiles/tag/delete")
-    public String deleteInterest(@RequestParam String visitorId, @RequestParam String tag,
+    public String deleteInterest(@RequestParam String userUid, @RequestParam String tag,
                                  RedirectAttributes redirect) {
-        interests.delete(visitorId, tag);
+        interests.delete(userUid, tag);
         redirect.addFlashAttribute("success", "兴趣标签已移除");
         return "redirect:/admin/profiles";
     }
@@ -175,9 +198,13 @@ public class AdminController {
     private Map<String, List<InterestRow>> profileGroups() {
         Map<String, List<InterestRow>> groups = new LinkedHashMap<>();
         for (InterestRow row : interests.profiles()) {
-            groups.computeIfAbsent(row.visitorId(), key -> new java.util.ArrayList<>()).add(row);
+            groups.computeIfAbsent(row.userUid(), key -> new java.util.ArrayList<>()).add(row);
         }
         return groups;
+    }
+
+    public record ConsumerAccount(long id, String userUid, String virtualPhone,
+                                  String displayName, String status, String createdAt) {
     }
 
     public record MemberRow(long id, String externalRef, String memberType, String name,
@@ -194,7 +221,7 @@ public class AdminController {
         }
     }
 
-    public record BrowseRow(String eventId, String visitorId, String productName,
+    public record BrowseRow(String eventId, String userUid, String productName,
                             String category, String tags, String occurredAt) {
     }
 }

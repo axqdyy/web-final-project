@@ -2,22 +2,31 @@ package com.adx.platform;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Component;
 
+import javax.sql.DataSource;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 @Component
 public class DataInitializer implements ApplicationRunner {
     private final JdbcTemplate jdbc;
+    private final DataSource dataSource;
 
-    public DataInitializer(JdbcTemplate jdbc) {
+    public DataInitializer(JdbcTemplate jdbc, DataSource dataSource) {
         this.jdbc = jdbc;
+        this.dataSource = dataSource;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        migrateLegacyIdentityColumns();
+        new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
+        consumer("USR-DEMO-001", "13800000001", "星辰", "demo123", now());
+        consumer("USR-DEMO-002", "13800000002", "柔光", "demo123", now());
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM members", Integer.class);
         if (count != null && count > 0) {
             return;
@@ -80,6 +89,57 @@ public class DataInitializer implements ApplicationRunner {
                 start, end, "MEDIA-NEWS,MEDIA-FEED,MEDIA-VIDEO", "耳机,降噪,音乐,通勤", "手机数码", now);
         campaign(cameraAd, "EM-001", "DRAFT", "CPM", 2600, 180000, 30000,
                 null, null, "MEDIA-NEWS,MEDIA-FEED,MEDIA-VIDEO", "相机,旅行,vlog,摄影", "手机数码", now);
+    }
+
+    private void migrateLegacyIdentityColumns() {
+        boolean migrated = false;
+        migrated |= renameColumn("browse_events", "visitor_id", "user_uid");
+        migrated |= renameColumn("interest_scores", "visitor_id", "user_uid");
+        migrated |= renameColumn("ad_serves", "visitor_id", "user_uid");
+        migrated |= renameColumn("ad_events", "visitor_id", "user_uid");
+        if (migrated) {
+            jdbc.update("DELETE FROM ad_events");
+            jdbc.update("DELETE FROM ad_serves");
+            jdbc.update("DELETE FROM interest_scores");
+            jdbc.update("DELETE FROM browse_events");
+        }
+    }
+
+    private boolean renameColumn(String table, String from, String to) {
+        if (tableExists(table) && columnExists(table, from) && !columnExists(table, to)) {
+            jdbc.execute("ALTER TABLE " + table + " RENAME COLUMN " + from + " TO " + to);
+            return true;
+        }
+        return false;
+    }
+
+    private boolean tableExists(String table) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name=?", Integer.class, table);
+        return count != null && count > 0;
+    }
+
+    private boolean columnExists(String table, String column) {
+        final boolean[] found = {false};
+        jdbc.query("PRAGMA table_info(" + table + ")", rs -> {
+            if (column.equals(rs.getString("name"))) found[0] = true;
+        });
+        return found[0];
+    }
+
+    private void consumer(String uid, String phone, String name, String password, String now) {
+        Integer exists = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM consumer_accounts WHERE virtual_phone=?", Integer.class, phone);
+        if (exists != null && exists == 0) {
+            jdbc.update("""
+                    INSERT INTO consumer_accounts(user_uid,virtual_phone,password_hash,display_name,status,created_at)
+                    VALUES(?,?,?,?,'ACTIVE',?)
+                    """, uid, phone, Passwords.hash(password), name, now);
+        }
+    }
+
+    private String now() {
+        return Instant.now().toString();
     }
 
     private void member(String ref, String type, String name, String status, String contact, String now) {

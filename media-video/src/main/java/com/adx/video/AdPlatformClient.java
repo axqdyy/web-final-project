@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.util.Map;
 
@@ -21,15 +22,31 @@ public class AdPlatformClient {
         this.mediaRef = mediaRef;
     }
 
-    public Ad request(String slotCode, String visitorId) {
+    public Ad request(String slotCode, String userUid) {
         try {
             return client.post().uri("/api/ads/request")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(Map.of("mediaRef", mediaRef, "slotCode", slotCode,
-                            "visitorId", visitorId))
+                            "userUid", userUid))
                     .retrieve().body(Ad.class);
         } catch (Exception ex) {
             return null;
+        }
+    }
+
+    public IdentityResult resolveIdentity(String virtualPhone) {
+        try {
+            IdentityResult result = client.post().uri("/api/identity/resolve")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("virtualPhone", virtualPhone.trim()))
+                    .retrieve().body(IdentityResult.class);
+            if (result == null || result.userUid() == null) return IdentityResult.failed("平台未返回账号");
+            return new IdentityResult(true, result.userUid(), result.virtualPhone(), result.displayName());
+        } catch (RestClientResponseException ex) {
+            return IdentityResult.failed(ex.getStatusCode().value() == 404
+                    ? "平台中没有找到这个虚拟手机号" : "账号查询失败，请稍后重试");
+        } catch (Exception ex) {
+            return IdentityResult.failed("广告平台暂时不可达");
         }
     }
 
@@ -56,6 +73,10 @@ public class AdPlatformClient {
         } catch (Exception ex) {
             return null;
         }
+    }
+
+    public record IdentityResult(boolean found, String userUid, String virtualPhone, String displayName) {
+        static IdentityResult failed(String reason) { return new IdentityResult(false, null, null, reason); }
     }
 
     public record Ad(long adId, long campaignId, String serveToken, String title,

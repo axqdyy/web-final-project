@@ -392,3 +392,5 @@ main { overflow: hidden; }
     .admin-table { overflow-x: auto; }
     .table-row { min-width: 620px; }
 }
+
+.demo-accounts a{font-size:10px;color:var(--violet);border-bottom:1px solid currentColor;padding:4px 2px}

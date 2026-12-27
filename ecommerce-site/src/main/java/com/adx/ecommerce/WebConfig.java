@@ -14,6 +14,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(merchantAuthInterceptor).addPathPatterns("/merchant/**");
+        registry.addInterceptor(merchantAuthInterceptor).addPathPatterns("/merchant/**").excludePathPatterns("/merchant/login");
     }
 }

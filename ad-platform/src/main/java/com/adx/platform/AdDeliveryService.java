@@ -25,9 +25,9 @@ public class AdDeliveryService {
     }
 
     @Transactional
-    public DeliveryResult deliver(String mediaRef, String slotCode, String visitorId) {
+    public DeliveryResult deliver(String mediaRef, String slotCode, String userUid) {
         validateMediaAndSlot(mediaRef, slotCode);
-        Map<String, Double> profile = interests.effectiveScores(visitorId);
+        Map<String, Double> profile = interests.effectiveScores(userUid);
         String now = Instant.now().toString();
         List<Candidate> candidates = jdbc.query("""
                 SELECT c.id campaign_id,c.status campaign_status,c.billing_type,c.bid_cents,
@@ -70,9 +70,9 @@ public class AdDeliveryService {
 
         String token = UUID.randomUUID().toString();
         jdbc.update("""
-                INSERT INTO ad_serves(serve_token,campaign_id,ad_id,media_ref,slot_code,visitor_id,served_at)
+                INSERT INTO ad_serves(serve_token,campaign_id,ad_id,media_ref,slot_code,user_uid,served_at)
                 VALUES(?,?,?,?,?,?,?)
-                """, token, chosen.campaignId(), chosen.adId(), mediaRef, slotCode, visitorId, now);
+                """, token, chosen.campaignId(), chosen.adId(), mediaRef, slotCode, userUid, now);
         String matchedTag = bestMatchedTag(chosen, profile);
         return new DeliveryResult(chosen.adId(), chosen.campaignId(), token, chosen.title(),
                 chosen.description(), chosen.sponsor(), chosen.creativeType(),
@@ -101,7 +101,7 @@ public class AdDeliveryService {
                 JOIN ads a ON a.id=s.ad_id WHERE s.serve_token=?
                 """, (rs, i) -> new ServeView(rs.getString("serve_token"),
                 rs.getLong("campaign_id"), rs.getLong("ad_id"), rs.getString("media_ref"),
-                rs.getString("slot_code"), rs.getString("visitor_id"), rs.getInt("bid_cents"),
+                rs.getString("slot_code"), rs.getString("user_uid"), rs.getInt("bid_cents"),
                 rs.getString("billing_type"), rs.getInt("total_budget_cents"),
                 rs.getInt("daily_budget_cents"), rs.getInt("spent_cents"),
                 rs.getString("landing_url")), serveToken).stream().findFirst()
@@ -132,10 +132,10 @@ public class AdDeliveryService {
         String receivedAt = Instant.now().toString();
         jdbc.update("""
                 INSERT INTO ad_events(event_id,serve_token,campaign_id,ad_id,media_ref,slot_code,
-                    visitor_id,event_type,cost_cents,occurred_at,received_at)
+                    user_uid,event_type,cost_cents,occurred_at,received_at)
                 VALUES(?,?,?,?,?,?,?,?,?,?,?)
                 """, eventId, serveToken, serve.campaignId(), serve.adId(), mediaRef,
-                serve.slotCode(), serve.visitorId(), eventType, cost, occurredAt, receivedAt);
+                serve.slotCode(), serve.userUid(), eventType, cost, occurredAt, receivedAt);
         if (cost > 0) {
             jdbc.update("""
                     UPDATE campaigns SET spent_cents=spent_cents+?,
@@ -229,7 +229,7 @@ public class AdDeliveryService {
     }
 
     private record ServeView(String serveToken, long campaignId, long adId, String mediaRef,
-                             String slotCode, String visitorId, int bidCents, String billingType,
+                             String slotCode, String userUid, int bidCents, String billingType,
                              int totalBudgetCents, int dailyBudgetCents, int spentCents,
                              String landingUrl) {
     }

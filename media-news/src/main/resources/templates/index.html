@@ -75,9 +75,19 @@
                 <span>BRAND STORY</span><h3>让阅读留一点呼吸</h3><p>广告平台暂无可用投放，媒体站保持内容优先。</p>
             </div>
             <div class="visitor-trace">
-                <span>YOUR SIGNAL</span>
-                <code th:text="${#strings.substring(visitorId,0,18)}">visitor</code>
-                <p>匿名访客标识由媒体请求随广告请求发送给广告平台，不包含电商账号信息。</p>
+                <span>CONSUMER ACCOUNT</span>
+                <div th:if="${consumerUid != null}">
+                    <strong th:text="${consumerName}">用户</strong>
+                    <code th:text="${consumerUid}">USR-...</code>
+                    <p th:text="'虚拟手机号：' + ${consumerPhone}">虚拟手机号</p>
+                    <form method="post" action="/identity/logout"><button type="submit">切换用户</button></form>
+                </div>
+                <form th:if="${consumerUid == null}" method="post" action="/identity">
+                    <label>输入虚拟手机号查询广告平台账号</label>
+                    <input name="phone" th:value="${phone}" placeholder="13800000001" required>
+                    <button type="submit">识别用户并匹配广告</button>
+                    <small th:if="${identityError != null}" th:text="${identityError}">账号不存在</small>
+                </form>
             </div>
         </aside>
     </section>

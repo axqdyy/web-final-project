@@ -13,8 +13,9 @@
         <a th:if="${currentUser != null and currentUser.role == 'MERCHANT'}" href="/merchant">商家中心</a>
     </nav>
     <div class="header-actions">
-        <span class="visitor-pill" th:if="${visitorId != null}" th:text="'访客 · ' + ${#strings.substring(visitorId,0,8)}">访客</span>
-        <a class="ghost-button" th:if="${currentUser == null}" href="/login">登录</a>
+        <span class="visitor-pill" th:if="${consumerUid != null}" th:text="'用户 · ' + ${consumerName}">用户</span>
+        <a class="ghost-button" th:if="${currentUser == null}" href="/login">用户登录</a>
+        <a class="text-button" th:if="${currentUser == null}" href="/merchant/login">商家入口</a>
         <form th:if="${currentUser != null}" method="post" action="/logout">
             <span class="user-name" th:text="${currentUser.displayName}">用户</span>
             <button class="text-button" type="submit">退出</button>
