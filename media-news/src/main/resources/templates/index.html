@@ -13,7 +13,7 @@
         <span><strong>今日透镜</strong><small>LENS TODAY</small></span>
     </a>
     <nav><a class="active" href="/">首页</a><a href="#">城市</a><a href="#">科技</a><a href="#">文化</a><a href="#">生活</a></nav>
-    <div class="news-tools"><span>2026.11.30 · 上海</span><button>⌕</button><a href="/operator">媒体运营</a></div>
+    <div class="news-tools"><span>2026.11.30 · 上海</span><button>⌕</button><a href="/operator">媒体运营</a><a th:if="${consumerUid == null}" class="header-login" href="/login">用户登录</a><form th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form></div>
 </header>
 <main>
     <section class="news-lead">
@@ -79,15 +79,13 @@
                 <div th:if="${consumerUid != null}">
                     <strong th:text="${consumerName}">用户</strong>
                     <code th:text="${consumerUid}">USR-...</code>
-                    <p th:text="'虚拟手机号：' + ${consumerPhone}">虚拟手机号</p>
-                    <form method="post" action="/identity/logout"><button type="submit">切换用户</button></form>
+                    <p th:text="'手机号：' + ${consumerPhone}">手机号</p>
                 </div>
-                <form th:if="${consumerUid == null}" method="post" action="/identity">
-                    <label>输入虚拟手机号查询广告平台账号</label>
-                    <input name="phone" th:value="${phone}" placeholder="13800000001" required>
-                    <button type="submit">识别用户并匹配广告</button>
-                    <small th:if="${identityError != null}" th:text="${identityError}">账号不存在</small>
-                </form>
+                <div th:if="${consumerUid == null}" class="login-prompt">
+                    <strong>登录后查看个性化内容</strong>
+                    <p>使用手机号和密码登录，平台将识别账号并匹配相关广告。</p>
+                    <a href="/login">用户登录 →</a>
+                </div>
             </div>
         </aside>
     </section>

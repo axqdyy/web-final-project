@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -36,19 +35,8 @@ public class FeedController {
     }
 
     @GetMapping("/")
-    public String home(@RequestParam(required = false) String phone, HttpSession session, Model model) {
+    public String home(HttpSession session, Model model) {
         String userUid = (String) session.getAttribute("consumerUid");
-        if (userUid == null && phone != null && !phone.isBlank()) {
-            AdPlatformClient.IdentityResult identity = platform.resolveIdentity(phone);
-            if (identity.found()) {
-                session.setAttribute("consumerUid", identity.userUid());
-                session.setAttribute("consumerPhone", identity.virtualPhone());
-                session.setAttribute("consumerName", identity.displayName());
-                return "redirect:/";
-            }
-            model.addAttribute("identityError", identity.displayName());
-            model.addAttribute("phone", phone);
-        }
         model.addAttribute("posts", List.of(
                 new Post("阿岚", "AL", "2 分钟前", "今天的云像一封没有写完的信。走到公司楼下，还是忍不住站了五分钟。",
                         "城市日常", "1.2万", "328", "夕阳", false),
@@ -66,21 +54,27 @@ public class FeedController {
         return "index";
     }
 
-    @PostMapping("/identity")
-    public String identify(@RequestParam String phone, HttpSession session, RedirectAttributes redirect) {
-        AdPlatformClient.IdentityResult identity = platform.resolveIdentity(phone);
+    @GetMapping("/login")
+    public String loginPage(HttpSession session) {
+        return session.getAttribute("consumerUid") == null ? "login" : "redirect:/";
+    }
+
+    @PostMapping("/login")
+    public String login(@RequestParam String phone, @RequestParam String password,
+                        HttpSession session, Model model) {
+        AdPlatformClient.IdentityResult identity = platform.loginIdentity(phone, password);
         if (!identity.found()) {
-            redirect.addFlashAttribute("identityError", identity.displayName());
-            redirect.addFlashAttribute("phone", phone);
-            return "redirect:/";
+            model.addAttribute("error", identity.displayName());
+            model.addAttribute("phone", phone);
+            return "login";
         }
         session.setAttribute("consumerUid", identity.userUid());
-        session.setAttribute("consumerPhone", identity.virtualPhone());
+        session.setAttribute("consumerPhone", identity.phone());
         session.setAttribute("consumerName", identity.displayName());
         return "redirect:/";
     }
 
-    @PostMapping("/identity/logout")
+    @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.removeAttribute("consumerUid");
         session.removeAttribute("consumerPhone");

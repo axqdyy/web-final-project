@@ -34,17 +34,18 @@ public class AdPlatformClient {
         }
     }
 
-    public IdentityResult resolveIdentity(String virtualPhone) {
+    public IdentityResult loginIdentity(String phone, String password) {
         try {
-            IdentityResult result = client.post().uri("/api/identity/resolve")
+            IdentityResult result = client.post().uri("/api/identity/login")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("virtualPhone", virtualPhone.trim()))
+                    .body(Map.of("phone", phone.trim(), "password", password))
                     .retrieve().body(IdentityResult.class);
             if (result == null || result.userUid() == null) return IdentityResult.failed("平台未返回账号");
-            return new IdentityResult(true, result.userUid(), result.virtualPhone(), result.displayName());
+            return new IdentityResult(true, result.userUid(), result.phone(), result.displayName());
         } catch (RestClientResponseException ex) {
-            return IdentityResult.failed(ex.getStatusCode().value() == 404
-                    ? "平台中没有找到这个虚拟手机号" : "账号查询失败，请稍后重试");
+            int status = ex.getStatusCode().value();
+            return IdentityResult.failed(status == 401 ? "手机号或密码不正确"
+                    : status == 403 ? "账号已停用" : "登录失败，请稍后重试");
         } catch (Exception ex) {
             return IdentityResult.failed("广告平台暂时不可达");
         }
@@ -75,7 +76,7 @@ public class AdPlatformClient {
         }
     }
 
-    public record IdentityResult(boolean found, String userUid, String virtualPhone, String displayName) {
+    public record IdentityResult(boolean found, String userUid, String phone, String displayName) {
         static IdentityResult failed(String reason) { return new IdentityResult(false, null, null, reason); }
     }
 

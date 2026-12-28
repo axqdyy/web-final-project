@@ -12,7 +12,9 @@
     <nav><a class="active" href="/">推荐</a><a href="#">关注</a><a href="#">热榜</a><a href="#">同城</a></nav>
     <form class="feed-search"><input placeholder="搜索此刻的灵感"><button>⌕</button></form>
     <a class="operator-link" href="/operator">媒体运营</a>
-    <div class="mini-avatar">许</div>
+    <a class="header-login" th:if="${consumerUid == null}" href="/login">用户登录</a>
+    <form class="header-account" th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form>
+    <div class="mini-avatar" th:text="${consumerName == null ? '许' : #strings.substring(consumerName,0,1)}">许</div>
 </header>
 <main class="feed-shell">
     <aside class="feed-side">
@@ -85,15 +87,13 @@
             <div th:if="${consumerUid != null}">
                 <strong th:text="${consumerName}">用户</strong>
                 <code th:text="${consumerUid}">USR-...</code>
-                <p th:text="'虚拟手机号：' + ${consumerPhone}">虚拟手机号</p>
-                <form method="post" action="/identity/logout"><button type="submit">切换用户</button></form>
+                <p th:text="'手机号：' + ${consumerPhone}">手机号</p>
             </div>
-            <form th:if="${consumerUid == null}" method="post" action="/identity">
-                <label>输入虚拟手机号查询广告平台账号</label>
-                <input name="phone" th:value="${phone}" placeholder="13800000001" required>
-                <button type="submit">识别用户并匹配广告</button>
-                <small th:if="${identityError != null}" th:text="${identityError}">账号不存在</small>
-            </form>
+            <div th:if="${consumerUid == null}" class="login-prompt">
+                <strong>登录微风广场</strong>
+                <p>使用手机号和密码登录后，广告将由平台根据你的兴趣匹配。</p>
+                <a href="/login">用户登录 →</a>
+            </div>
         </div>
         <div class="hot-card">
             <span>广场热搜</span>

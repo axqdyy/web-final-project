@@ -92,6 +92,7 @@ public class DataInitializer implements ApplicationRunner {
     }
 
     private void migrateLegacyIdentityColumns() {
+        renameColumn("consumer_accounts", "virtual_phone", "phone");
         boolean migrated = false;
         migrated |= renameColumn("browse_events", "visitor_id", "user_uid");
         migrated |= renameColumn("interest_scores", "visitor_id", "user_uid");
@@ -129,10 +130,10 @@ public class DataInitializer implements ApplicationRunner {
 
     private void consumer(String uid, String phone, String name, String password, String now) {
         Integer exists = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM consumer_accounts WHERE virtual_phone=?", Integer.class, phone);
+                "SELECT COUNT(*) FROM consumer_accounts WHERE phone=?", Integer.class, phone);
         if (exists != null && exists == 0) {
             jdbc.update("""
-                    INSERT INTO consumer_accounts(user_uid,virtual_phone,password_hash,display_name,status,created_at)
+                    INSERT INTO consumer_accounts(user_uid,phone,password_hash,display_name,status,created_at)
                     VALUES(?,?,?,?,'ACTIVE',?)
                     """, uid, phone, Passwords.hash(password), name, now);
         }

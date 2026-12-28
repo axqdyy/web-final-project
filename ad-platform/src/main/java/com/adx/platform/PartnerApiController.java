@@ -35,27 +35,27 @@ public class PartnerApiController {
     @PostMapping("/identity/register")
     @Transactional
     public Map<String, Object> register(@RequestBody IdentityRegisterRequest request) {
-        String phone = request.virtualPhone() == null ? "" : request.virtualPhone().trim();
+        String phone = request.phone() == null ? "" : request.phone().trim();
         String password = request.password() == null ? "" : request.password();
         String displayName = safe(request.displayName());
         if (!phone.matches("1\\d{10}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请输入 11 位虚拟手机号");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请输入 11 位手机号");
         }
         if (password.length() < 6) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "密码至少 6 位");
         }
         if (displayName.isBlank()) displayName = "新用户";
         Integer exists = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM consumer_accounts WHERE virtual_phone=?", Integer.class, phone);
+                "SELECT COUNT(*) FROM consumer_accounts WHERE phone=?", Integer.class, phone);
         if (exists != null && exists > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "该虚拟手机号已经注册");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "该手机号已经注册");
         }
         String uid;
         do {
             uid = "USR-" + UUID.randomUUID().toString().substring(0, 10).toUpperCase();
         } while (consumerCount(uid) > 0);
         jdbc.update("""
-                INSERT INTO consumer_accounts(user_uid,virtual_phone,password_hash,display_name,status,created_at)
+                INSERT INTO consumer_accounts(user_uid,phone,password_hash,display_name,status,created_at)
                 VALUES(?,?,?,?,'ACTIVE',?)
                 """, uid, phone, Passwords.hash(password), displayName, Instant.now().toString());
         return identityResponse(uid, phone, displayName);
@@ -63,39 +63,22 @@ public class PartnerApiController {
 
     @PostMapping("/identity/login")
     public Map<String, Object> login(@RequestBody IdentityLoginRequest request) {
-        String phone = request.virtualPhone() == null ? "" : request.virtualPhone().trim();
+        String phone = request.phone() == null ? "" : request.phone().trim();
         List<IdentityAccount> accounts = jdbc.query("""
-                SELECT user_uid,virtual_phone,password_hash,display_name,status
-                FROM consumer_accounts WHERE virtual_phone=?
+                SELECT user_uid,phone,password_hash,display_name,status
+                FROM consumer_accounts WHERE phone=?
                 """, (rs, i) -> new IdentityAccount(rs.getString("user_uid"),
-                rs.getString("virtual_phone"), rs.getString("password_hash"),
+                rs.getString("phone"), rs.getString("password_hash"),
                 rs.getString("display_name"), rs.getString("status")), phone);
         if (accounts.isEmpty() || !Passwords.matches(request.password() == null ? "" : request.password(),
                 accounts.getFirst().passwordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "虚拟手机号或密码不正确");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "手机号或密码不正确");
         }
         IdentityAccount account = accounts.getFirst();
         if (!"ACTIVE".equals(account.status())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "账号已停用");
         }
-        return identityResponse(account.userUid(), account.virtualPhone(), account.displayName());
-    }
-
-    @PostMapping("/identity/resolve")
-    public Map<String, Object> resolve(@RequestBody IdentityResolveRequest request) {
-        String phone = request.virtualPhone() == null ? "" : request.virtualPhone().trim();
-        if (blank(phone)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请输入虚拟手机号");
-        }
-        Map<String, Object> result = jdbc.query("""
-                SELECT user_uid,virtual_phone,display_name FROM consumer_accounts
-                WHERE virtual_phone=? AND status='ACTIVE'
-                """, rs -> rs.next() ? identityResponse(rs.getString("user_uid"),
-                rs.getString("virtual_phone"), rs.getString("display_name")) : null, phone);
-        if (result == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "没有找到该虚拟手机号账号");
-        }
-        return result;
+        return identityResponse(account.userUid(), account.phone(), account.displayName());
     }
 
     @PostMapping("/tracking/product-view")
@@ -227,7 +210,7 @@ public class PartnerApiController {
     }
 
     private Map<String, Object> identityResponse(String userUid, String phone, String displayName) {
-        return Map.of("userUid", userUid, "virtualPhone", phone, "displayName", displayName);
+        return Map.of("userUid", userUid, "phone", phone, "displayName", displayName);
     }
 
     private static boolean blank(String value) {
@@ -238,16 +221,13 @@ public class PartnerApiController {
         return value == null ? "" : value.trim();
     }
 
-    public record IdentityRegisterRequest(String virtualPhone, String password, String displayName) {
+    public record IdentityRegisterRequest(String phone, String password, String displayName) {
     }
 
-    public record IdentityLoginRequest(String virtualPhone, String password) {
+    public record IdentityLoginRequest(String phone, String password) {
     }
 
-    public record IdentityResolveRequest(String virtualPhone) {
-    }
-
-    private record IdentityAccount(String userUid, String virtualPhone, String passwordHash,
+    private record IdentityAccount(String userUid, String phone, String passwordHash,
                                    String displayName, String status) {
     }
 

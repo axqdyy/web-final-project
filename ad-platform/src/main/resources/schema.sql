@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS platform_users (
 CREATE TABLE IF NOT EXISTS consumer_accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_uid TEXT NOT NULL UNIQUE,
-    virtual_phone TEXT NOT NULL UNIQUE,
+    phone TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     display_name TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'DISABLED')),

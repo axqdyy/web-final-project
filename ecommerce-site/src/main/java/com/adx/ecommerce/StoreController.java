@@ -109,7 +109,7 @@ public class StoreController {
             addCommon(model, request);
             return "login";
         }
-        session.setAttribute("ecoUser", new SessionUser(0L, result.virtualPhone(),
+        session.setAttribute("ecoUser", new SessionUser(0L, result.phone(),
                 result.displayName(), "CUSTOMER", result.userUid()));
         return next != null && next.startsWith("/") ? "redirect:" + next : "redirect:/";
     }
@@ -137,7 +137,7 @@ public class StoreController {
             addCommon(model, request);
             return "register";
         }
-        session.setAttribute("ecoUser", new SessionUser(0L, result.virtualPhone(),
+        session.setAttribute("ecoUser", new SessionUser(0L, result.phone(),
                 result.displayName(), "CUSTOMER", result.userUid()));
         return "redirect:/";
     }

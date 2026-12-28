@@ -98,10 +98,10 @@ public class AdminController {
     public String accountPage(HttpSession session, Model model) {
         model.addAttribute("currentUser", session.getAttribute("platformUser"));
         model.addAttribute("accounts", jdbc.query("""
-                SELECT id,user_uid,virtual_phone,display_name,status,created_at
+                SELECT id,user_uid,phone,display_name,status,created_at
                 FROM consumer_accounts ORDER BY id DESC
                 """, (rs, i) -> new ConsumerAccount(rs.getLong("id"), rs.getString("user_uid"),
-                rs.getString("virtual_phone"), rs.getString("display_name"),
+                rs.getString("phone"), rs.getString("display_name"),
                 rs.getString("status"), rs.getString("created_at"))));
         return "admin/accounts";
     }
@@ -203,7 +203,7 @@ public class AdminController {
         return groups;
     }
 
-    public record ConsumerAccount(long id, String userUid, String virtualPhone,
+    public record ConsumerAccount(long id, String userUid, String phone,
                                   String displayName, String status, String createdAt) {
     }
 
