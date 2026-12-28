@@ -24,6 +24,7 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         migrateLegacyIdentityColumns();
+        cleanupUnusedSlots();
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
         consumer("USR-DEMO-001", "13800000001", "星辰", "demo123", now());
         consumer("USR-DEMO-002", "13800000002", "柔光", "demo123", now());
@@ -47,11 +48,8 @@ public class DataInitializer implements ApplicationRunner {
         user("videopub", "片刻映像运营", "PUBLISHER", "MEDIA-VIDEO");
 
         slot("MEDIA-NEWS", "NEWS-INLINE", "正文信息流", "INLINE_IMAGE", 1600);
-        slot("MEDIA-NEWS", "NEWS-SIDEBAR", "右栏品牌位", "SIDEBAR", 1200);
         slot("MEDIA-FEED", "FEED-CARD", "动态信息流", "FEED_CARD", 1800);
-        slot("MEDIA-FEED", "FEED-BANNER", "广场横幅", "BANNER", 1000);
         slot("MEDIA-VIDEO", "VIDEO-OVERLAY", "沉浸视频浮层", "VIDEO_OVERLAY", 2400);
-        slot("MEDIA-VIDEO", "VIDEO-NATIVE", "视频间卡", "NATIVE_VIDEO", 1500);
 
         String start = Instant.now().minus(1, ChronoUnit.DAYS).toString();
         String end = Instant.now().plus(60, ChronoUnit.DAYS).toString();
@@ -104,6 +102,14 @@ public class DataInitializer implements ApplicationRunner {
             jdbc.update("DELETE FROM interest_scores");
             jdbc.update("DELETE FROM browse_events");
         }
+    }
+
+    private void cleanupUnusedSlots() {
+        if (!tableExists("ad_slots")) return;
+        jdbc.update("""
+                DELETE FROM ad_slots
+                WHERE slot_code IN ('NEWS-SIDEBAR', 'FEED-BANNER', 'VIDEO-NATIVE')
+                """);
     }
 
     private boolean renameColumn(String table, String from, String to) {

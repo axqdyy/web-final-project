@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS ad_slots (
     FOREIGN KEY (media_ref) REFERENCES members(external_ref)
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_one_slot_per_media ON ad_slots(media_ref);
+
 CREATE TABLE IF NOT EXISTS browse_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     event_id TEXT NOT NULL UNIQUE,
