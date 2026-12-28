@@ -13,7 +13,7 @@
         <span><strong>今日透镜</strong><small>LENS TODAY</small></span>
     </a>
     <nav><a class="active" href="/">首页</a><a href="#">城市</a><a href="#">科技</a><a href="#">文化</a><a href="#">生活</a></nav>
-    <div class="news-tools"><span>2026.11.30 · 上海</span><button>⌕</button><a href="/operator">媒体运营</a><a th:if="${consumerUid == null}" class="header-login" href="/login">用户登录</a><form th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form></div>
+    <div class="news-tools"><span>2026.11.30 · 上海</span><button>⌕</button><a href="/operator">媒体运营</a><a th:if="${consumerUid == null}" class="header-login" href="/login">用户登录</a><a th:if="${consumerUid == null}" class="header-register" href="/register">注册</a><form th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form></div>
 </header>
 <main>
     <section class="news-lead">
@@ -23,7 +23,7 @@
         </div>
         <div class="lead-copy">
             <span class="kicker">今日封面 · CITY</span>
-            <h1>城市醒来之前，<br><em>他们在做什么？</em></h1>
+            <h1><a href="/article/1">城市醒来之前，<br><em>他们在做什么？</em></a></h1>
             <p>清晨四点半，面包房的第一炉香气、环卫车驶过湿润街道的声音，以及地铁检修工最后一遍确认——城市的一天，从这些不被看见的时刻开始。</p>
             <div class="byline"><span>记者 / 林深度</span><span>8 分钟阅读</span></div>
         </div>
@@ -48,7 +48,7 @@
                     <i th:text="${stat.count == 1 ? '◒' : (stat.count == 2 ? '⌁' : '◇')}">◒</i>
                 </div>
                 <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
-                <h2 th:text="${article.title}">文章标题</h2>
+                <h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章标题</a></h2>
                 <p th:text="${article.summary}">摘要</p>
                 <a href="#">阅读全文 →</a>
             </article>

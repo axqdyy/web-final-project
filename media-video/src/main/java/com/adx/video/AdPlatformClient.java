@@ -51,6 +51,23 @@ public class AdPlatformClient {
         }
     }
 
+    public IdentityResult registerIdentity(String phone, String password, String displayName) {
+        try {
+            IdentityResult result = client.post().uri("/api/identity/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("phone", phone.trim(), "password", password,
+                            "displayName", displayName.trim()))
+                    .retrieve().body(IdentityResult.class);
+            if (result == null || result.userUid() == null) return IdentityResult.failed("平台未返回账号");
+            return new IdentityResult(true, result.userUid(), result.phone(), result.displayName());
+        } catch (RestClientResponseException ex) {
+            int status = ex.getStatusCode().value();
+            return IdentityResult.failed(status == 409 ? "该手机号已经注册，请直接登录" : "注册失败，请检查输入");
+        } catch (Exception ex) {
+            return IdentityResult.failed("广告平台暂时不可达");
+        }
+    }
+
     public EventResult report(String eventId, String eventType, String serveToken, String occurredAt) {
         try {
             EventResult result = client.post().uri("/api/ads/events")

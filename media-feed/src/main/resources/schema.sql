@@ -12,3 +12,22 @@ CREATE TABLE IF NOT EXISTS media_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_feed_events_type ON media_events(event_type,created_at);
+
+CREATE TABLE IF NOT EXISTS site_users (
+    user_uid TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    joined_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feed_posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_uid TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS feed_likes (
+    post_key TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (post_key, user_uid)
+);
