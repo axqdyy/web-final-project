@@ -56,7 +56,7 @@ public class FeedController {
                     userUid, String.valueOf(session.getAttribute("consumerName")),
                     text.substring(0, Math.min(500, text.length())), Instant.now().toString());
         }
-        return "redirect:/";
+        return "redirect:/#feed-list";
     }
 
     @PostMapping("/posts/{key}/like")
@@ -72,7 +72,23 @@ public class FeedController {
             jdbc.update("INSERT INTO feed_likes(post_key,user_uid,created_at) VALUES(?,?,?)",
                     key, userUid, Instant.now().toString());
         }
-        return "redirect:/";
+        return "redirect:/#post-" + key;
+    }
+
+    @PostMapping("/posts/{key}/delete")
+    public String deletePost(@PathVariable String key, HttpSession session) {
+        String userUid = (String) session.getAttribute("consumerUid");
+        if (userUid == null) return "redirect:/login";
+        if (key.matches("u\\d+")) {
+            long id = Long.parseLong(key.substring(1));
+            Integer allowed = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM feed_posts WHERE id=? AND user_uid=?", Integer.class, id, userUid);
+            if (allowed != null && allowed > 0) {
+                jdbc.update("DELETE FROM feed_likes WHERE post_key=?", key);
+                jdbc.update("DELETE FROM feed_posts WHERE id=? AND user_uid=?", id, userUid);
+            }
+        }
+        return "redirect:/#feed-list";
     }
 
     private List<Post> posts(String userUid) {
@@ -85,11 +101,12 @@ public class FeedController {
         List<Post> stored = jdbc.query("SELECT * FROM feed_posts ORDER BY id DESC LIMIT 20",
                 (rs, i) -> new Post("u" + rs.getLong("id"), rs.getString("display_name"),
                         initials(rs.getString("display_name")), displayTime(rs.getString("created_at")),
-                        rs.getString("content"), "用户发布", "1", "0", "原创", false, 0, false, true));
+                        rs.getString("content"), "用户发布", "1", "0", "原创", false, 0, false, true,
+                        userUid != null && userUid.equals(rs.getString("user_uid"))));
         for (Post post : stored) {
             posts.add(0, new Post(post.key(), post.author(), post.initials(), post.time(), post.text(),
                     post.topic(), post.views(), post.comments(), post.visual(), post.large(),
-                    likeCount(post.key()), liked(post.key(), userUid), true));
+                    likeCount(post.key()), liked(post.key(), userUid), true, post.owned()));
         }
         return posts;
     }
@@ -98,7 +115,7 @@ public class FeedController {
                           String topic, String views, String comments, String visual,
                           boolean large, long baseLikes, String userUid) {
         return new Post(key, author, initials, time, text, topic, views, comments, visual,
-                large, baseLikes + likeCount(key), liked(key, userUid), false);
+                large, baseLikes + likeCount(key), liked(key, userUid), false, false);
     }
 
     private long likeCount(String key) {
@@ -241,7 +258,7 @@ public class FeedController {
 
     public record Post(String key, String author, String initials, String time, String text,
                        String topic, String views, String comments, String visual,
-                       boolean large, long likeCount, boolean liked, boolean userPost) {
+                       boolean large, long likeCount, boolean liked, boolean userPost, boolean owned) {
     }
 
     public record EventRequest(String serveToken, long adId, long campaignId) {

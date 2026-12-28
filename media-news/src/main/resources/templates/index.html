@@ -50,7 +50,7 @@
                 <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
                 <h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章标题</a></h2>
                 <p th:text="${article.summary}">摘要</p>
-                <a href="#">阅读全文 →</a>
+                <a th:href="@{/article/{id}(id=${article.id})}">阅读全文 →</a>
             </article>
         </div>
 
@@ -93,7 +93,7 @@
     <section class="editor-row">
         <article th:each="article, stat : ${articles}" th:if="${stat.index == 3}">
             <div class="editor-number">04</div>
-            <div><span th:text="${article.section}">栏目</span><h2 th:text="${article.title}">文章</h2><p th:text="${article.summary}">摘要</p></div>
+            <div><span th:text="${article.section}">栏目</span><h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章</a></h2><p th:text="${article.summary}">摘要</p></div>
         </article>
         <div class="newsletter"><span>THE LENS LETTER</span><strong>每周一封，看见世界的不同切面。</strong><a href="#">订阅 →</a></div>
     </section>

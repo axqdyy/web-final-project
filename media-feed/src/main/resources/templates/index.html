@@ -49,9 +49,9 @@
             <div class="mini-avatar">许</div><span style="flex:1;color:var(--muted);font-size:10px">登录后可以发布动态和点赞</span><a class="composer-login" href="/login">用户登录</a>
         </div>
         <div class="feed-toolbar"><div><a class="active" href="#">最新动态</a><a href="#">热门</a></div><span>实时更新</span></div>
-        <div class="feed-posts">
-            <article class="post-card" th:each="post, stat : ${posts}" th:if="${stat.index == 0}">
-                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">AL</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><button>•••</button></div>
+        <div class="feed-posts" id="feed-list">
+            <article class="post-card" id="post-placeholder" th:id="'post-' + ${post.key}" th:each="post, stat : ${posts}" th:if="${stat.index == 0}">
+                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">AL</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><form class="post-delete" th:if="${post.owned}" method="post" th:action="@{/posts/{key}/delete(key=${post.key})}"><button type="submit" title="删除自己的帖子">删除</button></form></div>
                 <p th:text="${post.text}">动态内容</p>
                 <div class="post-visual" th:classappend="${post.large ? ' large' : ''}"><span th:text="${post.visual}">画面</span><i></i></div>
                 <div class="post-actions"><form method="post" class="like-form" th:action="@{/posts/{key}/like(key=${post.key})}"><button type="submit" th:classappend="${post.liked ? ' liked' : ''}" th:text="${post.liked ? '♥ 已赞 ' : '♡ '} + ${post.likeCount}">♡ 0</button></form><span>◯ <b th:text="${post.comments}">评论</b></span><span>↗ 分享</span></div>
@@ -77,8 +77,8 @@
                 <span>BRAND STORY</span><strong>让内容保持呼吸感</strong><p>登录后，平台会根据账号兴趣返回相关广告。</p>
             </div>
 
-            <article class="post-card" th:each="post, stat : ${posts}" th:if="${stat.index > 0}">
-                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">NW</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><button>•••</button></div>
+            <article class="post-card" th:id="'post-' + ${post.key}" th:each="post, stat : ${posts}" th:if="${stat.index > 0}">
+                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">NW</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><form class="post-delete" th:if="${post.owned}" method="post" th:action="@{/posts/{key}/delete(key=${post.key})}"><button type="submit" title="删除自己的帖子">删除</button></form></div>
                 <p th:text="${post.text}">动态内容</p>
                 <div class="post-visual" th:classappend="${post.large ? ' large' : ''}"><span th:text="${post.visual}">画面</span><i></i></div>
                 <div class="post-actions"><form method="post" class="like-form" th:action="@{/posts/{key}/like(key=${post.key})}"><button type="submit" th:classappend="${post.liked ? ' liked' : ''}" th:text="${post.liked ? '♥ 已赞 ' : '♡ '} + ${post.likeCount}">♡ 0</button></form><span>◯ <b th:text="${post.comments}">评论</b></span><span>↗ 分享</span></div>
