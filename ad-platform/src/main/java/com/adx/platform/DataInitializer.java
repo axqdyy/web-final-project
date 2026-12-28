@@ -13,6 +13,7 @@ import java.time.temporal.ChronoUnit;
 
 @Component
 public class DataInitializer implements ApplicationRunner {
+    private static final String SHOP_BASE_URL = "http://106.14.205.253:8081";
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
 
@@ -26,6 +27,7 @@ public class DataInitializer implements ApplicationRunner {
         migrateLegacyIdentityColumns();
         cleanupUnusedSlots();
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
+        migratePublicLandingUrls();
         consumer("USR-DEMO-001", "13800000001", "星辰", "demo123", now());
         consumer("USR-DEMO-002", "13800000002", "柔光", "demo123", now());
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM members", Integer.class);
@@ -56,27 +58,27 @@ public class DataInitializer implements ApplicationRunner {
         long phoneAd = ad("SEED-AD-001", "EM-001", "星河数码", "ECP-1",
                 "星光 X1 Pro", "手机数码", "手机,旗舰,拍照,高性能",
                 "夜色，也能成为作品", "星光 X1 Pro 旗舰影像手机，高感光夜拍与全天续航，把每个瞬间拍成银幕。",
-                "IMAGE", "星空紫 · 夜拍手机主视觉", "http://localhost:8081/products/1?source=ad",
+                "IMAGE", "星空紫 · 夜拍手机主视觉", SHOP_BASE_URL + "/products/1?source=ad",
                 200000, "APPROVED", now);
         long beautyAd = ad("SEED-AD-002", "EM-002", "柔光美妆", "ECP-2",
                 "云柔修护面霜", "美妆个护", "护肤,保湿,面霜,敏感肌",
                 "今夜，让肌肤轻一点", "云柔修护面霜，轻盈补水、舒缓干燥，敏感肌也能拥有稳定水润的晨与夜。",
-                "IMAGE", "柔雾粉 · 面霜质感主视觉", "http://localhost:8081/products/2?source=ad",
+                "IMAGE", "柔雾粉 · 面霜质感主视觉", SHOP_BASE_URL + "/products/2?source=ad",
                 160000, "APPROVED", now);
         long headphoneAd = ad("SEED-AD-003", "EM-001", "星河数码", "ECP-5",
                 "静界 Air 降噪耳机", "手机数码", "耳机,降噪,音乐,通勤",
                 "把通勤，调成静音", "静界 Air 自适应降噪耳机，让音乐回到该有的纯净，专注从戴上开始。",
-                "IMAGE", "深海蓝 · 通勤降噪主视觉", "http://localhost:8081/products/5?source=ad",
+                "IMAGE", "深海蓝 · 通勤降噪主视觉", SHOP_BASE_URL + "/products/5?source=ad",
                 100000, "APPROVED", now);
         ad("SEED-AD-004", "EM-001", "星河数码", "ECP-3",
                 "城市轻跑鞋 2.0", "运动户外", "跑鞋,运动,轻量,透气",
                 "城市很远，脚步很近", "轻量回弹，透气不闷，下一次出发从第一步开始。",
-                "VIDEO", "青柠绿 · 城市奔跑视频封面", "http://localhost:8081/products/3?source=ad",
+                "VIDEO", "青柠绿 · 城市奔跑视频封面", SHOP_BASE_URL + "/products/3?source=ad",
                 120000, "PENDING", now);
         long cameraAd = ad("SEED-AD-005", "EM-001", "星河数码", "ECP-6",
                 "拾光口袋相机", "手机数码", "相机,旅行,vlog,摄影",
                 "轻装记录远方", "拾光口袋相机，一英寸大底与 4K Vlog，让旅途灵光随时被收藏。",
-                "VIDEO", "冰川青 · 旅行 Vlog 封面", "http://localhost:8081/products/6?source=ad",
+                "VIDEO", "冰川青 · 旅行 Vlog 封面", SHOP_BASE_URL + "/products/6?source=ad",
                 180000, "APPROVED", now);
 
         campaign(phoneAd, "EM-001", "RUNNING", "CPM", 2200, 200000, 30000,
@@ -110,6 +112,16 @@ public class DataInitializer implements ApplicationRunner {
                 DELETE FROM ad_slots
                 WHERE slot_code IN ('NEWS-SIDEBAR', 'FEED-BANNER', 'VIDEO-NATIVE')
                 """);
+    }
+
+    private void migratePublicLandingUrls() {
+        for (String legacyBase : new String[]{"http://localhost:8081", "http://127.0.0.1:8081"}) {
+            jdbc.update("""
+                    UPDATE ads
+                    SET landing_url = ? || substr(landing_url, ?)
+                    WHERE landing_url LIKE ?
+                    """, SHOP_BASE_URL, legacyBase.length() + 1, legacyBase + "%");
+        }
     }
 
     private boolean renameColumn(String table, String from, String to) {

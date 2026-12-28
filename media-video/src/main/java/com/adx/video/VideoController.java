@@ -192,7 +192,7 @@ public class VideoController {
         if (userUid != null) record("CLICK", new EventRequest(token, adId, campaignId), userUid);
         String landing = platform.landingUrl(token);
         HttpHeaders headers = new HttpHeaders();
-        headers.setLocation(URI.create(landing == null ? "http://localhost:8081" : landing));
+        headers.setLocation(URI.create(landing == null ? "http://106.14.205.253:8081" : landing));
         return new ResponseEntity<>(headers, HttpStatus.FOUND);
     }
 
