@@ -13,7 +13,7 @@ import java.time.temporal.ChronoUnit;
 
 @Component
 public class DataInitializer implements ApplicationRunner {
-    private static final String SHOP_BASE_URL = "https://shop.axqdyy.tech";
+    private static final String SHOP_BASE_URL = "http://106.14.205.253:8081";
     private final JdbcTemplate jdbc;
     private final DataSource dataSource;
 
@@ -118,7 +118,7 @@ public class DataInitializer implements ApplicationRunner {
         for (String legacyBase : new String[]{
                 "http://localhost:8081",
                 "http://127.0.0.1:8081",
-                "http://106.14.205.253:8081"
+                "https://shop.axqdyy.tech"
         }) {
             jdbc.update("""
                     UPDATE ads

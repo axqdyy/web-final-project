@@ -34,9 +34,9 @@
     <a class="video-logo" href="/" aria-label="片刻映像首页"><span>片</span><strong>片刻</strong></a>
     <nav aria-label="主导航">
         <a class="active" href="/" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>推荐</span></a>
-        <a href="https://news.axqdyy.tech"><svg class="icon"><use href="#i-news"/></svg><span>新闻</span></a>
-        <a href="https://feed.axqdyy.tech"><svg class="icon"><use href="#i-feed"/></svg><span>图文</span></a>
-        <a href="https://shop.axqdyy.tech"><svg class="icon"><use href="#i-bag"/></svg><span>好物</span></a>
+        <a href="http://106.14.205.253:8083"><svg class="icon"><use href="#i-news"/></svg><span>新闻</span></a>
+        <a href="http://106.14.205.253:8084"><svg class="icon"><use href="#i-feed"/></svg><span>图文</span></a>
+        <a href="http://106.14.205.253:8081"><svg class="icon"><use href="#i-bag"/></svg><span>好物</span></a>
         <a href="/operator"><svg class="icon"><use href="#i-chart"/></svg><span>运营</span></a>
     </nav>
     <span class="nav-caption">MOMENT<br>VIDEO</span>
@@ -58,7 +58,7 @@
         <th:block th:if="${consumerUid == null}">
             <a class="upload-entry" href="/login?next=/?upload=1"><svg class="icon"><use href="#i-upload"/></svg><span>上传作品</span></a>
         </th:block>
-        <a class="platform-link" href="https://ad.axqdyy.tech">广告平台</a>
+        <a class="platform-link" href="http://106.14.205.253:8082">广告平台</a>
         <th:block th:if="${consumerUid == null}">
             <a class="header-register" href="/register">注册</a>
             <a class="header-login" href="/login">登录</a>
