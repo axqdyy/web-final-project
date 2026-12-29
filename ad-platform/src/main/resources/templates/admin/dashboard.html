@@ -30,7 +30,7 @@
                     <div class="review-copy">
                         <span th:text="${ad.merchantName} + ' / ' + ${ad.category}">商家</span>
                         <strong th:text="${ad.title}">广告标题</strong>
-                        <p th:text="${ad.productName} + ' · 预算 ' + ${ad.budget()}">商品</p>
+                        <p class="review-product"><b th:text="${ad.productName}">商品</b><span th:text="'预算 ' + ${ad.budget()}">预算</span></p>
                     </div>
                     <a class="small-btn" th:href="@{/admin/ads}">去审核</a>
                 </article>

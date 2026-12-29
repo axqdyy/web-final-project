@@ -28,7 +28,7 @@
                     <span th:class="'status ' + ${#strings.toLowerCase(ad.reviewStatus)}" th:text="${ad.reviewStatus}">状态</span>
                 </div>
                 <h2 th:text="${ad.title}">广告标题</h2>
-                <p th:text="${ad.productName} + ' / ' + ${ad.tags}">商品</p>
+                <p class="ad-product"><strong th:text="${ad.productName}">商品</strong><span th:text="${ad.tags}">标签</span></p>
                 <dl>
                     <div><dt>投放商</dt><dd th:text="${ad.merchantName}">商家</dd></div>
                     <div><dt>申请预算</dt><dd th:text="${ad.budget()}">预算</dd></div>
