@@ -34,40 +34,22 @@ public class AdPlatformClient {
         }
     }
 
-    public IdentityResult loginIdentity(String phone, String password) {
+    /** Read-only lookup by a verified local phone number. Never registers an ad-platform account. */
+    public String resolveProfile(String phone) {
         try {
-            IdentityResult result = client.post().uri("/api/identity/login")
+            Map<String, Object> result = client.post().uri("/api/profiles/resolve")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("phone", phone.trim(), "password", password))
-                    .retrieve().body(IdentityResult.class);
-            if (result == null || result.userUid() == null) return IdentityResult.failed("平台未返回账号");
-            return new IdentityResult(true, result.userUid(), result.phone(), result.displayName());
-        } catch (RestClientResponseException ex) {
-            int status = ex.getStatusCode().value();
-            return IdentityResult.failed(status == 401 ? "手机号或密码不正确"
-                    : status == 403 ? "账号已停用" : "登录失败，请稍后重试");
+                    .body(Map.of("phone", phone.trim()))
+                    .retrieve().body(new org.springframework.core.ParameterizedTypeReference<>() {
+                    });
+            if (result == null || !Boolean.TRUE.equals(result.get("found")) || result.get("profileUid") == null) {
+                return null;
+            }
+            return String.valueOf(result.get("profileUid"));
         } catch (Exception ex) {
-            return IdentityResult.failed("广告平台暂时不可达");
+            return null;
         }
     }
-
-    public IdentityResult registerIdentity(String phone, String password, String displayName) {
-        try {
-            IdentityResult result = client.post().uri("/api/identity/register")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("phone", phone.trim(), "password", password,
-                            "displayName", displayName.trim()))
-                    .retrieve().body(IdentityResult.class);
-            if (result == null || result.userUid() == null) return IdentityResult.failed("平台未返回账号");
-            return new IdentityResult(true, result.userUid(), result.phone(), result.displayName());
-        } catch (RestClientResponseException ex) {
-            int status = ex.getStatusCode().value();
-            return IdentityResult.failed(status == 409 ? "该手机号已经注册，请直接登录" : "注册失败，请检查输入");
-        } catch (Exception ex) {
-            return IdentityResult.failed("广告平台暂时不可达");
-        }
-    }
-
     public EventResult report(String eventId, String eventType, String serveToken, String occurredAt) {
         try {
             EventResult result = client.post().uri("/api/ads/events")
@@ -93,9 +75,6 @@ public class AdPlatformClient {
         }
     }
 
-    public record IdentityResult(boolean found, String userUid, String phone, String displayName) {
-        static IdentityResult failed(String reason) { return new IdentityResult(false, null, null, reason); }
-    }
 
     public record Ad(long adId, long campaignId, String serveToken, String title,
                      String description, String sponsor, String creativeType,

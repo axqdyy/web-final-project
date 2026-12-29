@@ -19,7 +19,7 @@
         <div class="news-auth-box">
             <div class="kicker"><span></span><span>JOIN LENS TODAY</span></div>
             <h1>成为我们的读者</h1>
-            <p class="news-auth-lead">填写昵称、手机号和密码，创建你的通用读者账号。注册后会自动回到今日透镜。</p>
+            <p class="news-auth-lead">填写昵称、手机号和密码，创建仅属于今日透镜的读者账号。注册不会影响其他媒体站，也不会在广告平台创建消费者账号。</p>
             <form class="news-auth-form" method="post" action="/register">
                 <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
                 <label class="news-auth-field">昵称<input name="displayName" th:value="${displayName}" maxlength="20" autocomplete="nickname" placeholder="在评论区如何称呼你？" required></label>

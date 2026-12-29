@@ -19,7 +19,7 @@
         <div class="feed-auth-form">
             <span class="auth-eyebrow">MEMBER SIGN IN</span>
             <h1>登录微风广场</h1>
-            <p class="feed-auth-lead">登录后即可发布动态、点亮喜欢、参与评论，也会看到更贴近近期兴趣的品牌内容。</p>
+            <p class="feed-auth-lead">使用在微风广场单独注册的账号登录，发布动态、点亮喜欢、参与评论。账号不会与其他媒体站共用；只有购物平台已有该手机号的兴趣画像时，才会匹配品牌内容。</p>
             <form method="post" action="/login">
                 <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
                 <label class="feed-auth-field">手机号<input name="phone" th:value="${phone}" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入手机号" required></label>

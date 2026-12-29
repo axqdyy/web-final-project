@@ -19,7 +19,7 @@
         <div class="news-auth-box">
             <div class="kicker"><span></span><span>READER SIGN IN</span></div>
             <h1>欢迎回到透镜</h1>
-            <p class="news-auth-lead">使用手机号和密码登录。平台会识别你的账号，为你保存收藏与评论，并带来更相关的品牌内容。</p>
+            <p class="news-auth-lead">使用在今日透镜单独注册的手机号和密码登录。账号与收藏只属于本站；如果该手机号在购物平台已有兴趣画像，我们才会据此匹配品牌内容。</p>
             <form class="news-auth-form" method="post" action="/login">
                 <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
                 <label class="news-auth-field">手机号<input name="phone" th:value="${phone}" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入手机号" required></label>

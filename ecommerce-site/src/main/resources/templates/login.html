@@ -4,7 +4,7 @@
 <body class="auth-body">
 <div class="auth-panel">
     <a class="brand auth-brand" href="/"><span class="brand-mark">星</span><span><strong>星河优选</strong><small>STELLAR GOODS</small></span></a>
-    <div class="auth-copy"><span class="eyebrow">CONSUMER ACCOUNT</span><h1>登录你的<br><em>购物账号</em></h1><p>普通用户账号由广告平台统一保存。登录后才能上报商品兴趣，并在媒体站匹配同一个用户的广告。</p></div>
+    <div class="auth-copy"><span class="eyebrow">CONSUMER ACCOUNT</span><h1>登录你的<br><em>购物账号</em></h1><p>购物账号会在广告平台登记为兴趣画像。只有登录后浏览商品，才会生成可用于媒体站精准投放的有效画像。</p></div>
     <form class="auth-form" method="post" action="/login">
         <input type="hidden" name="next" th:value="${next}">
         <div class="field"><label for="phone">手机号</label><input id="phone" name="phone" autocomplete="username" th:value="${phone}" placeholder="例如 13800000001" required></div>
@@ -14,6 +14,6 @@
     </form>
     <div class="demo-accounts"><span>演示账号，密码均为 demo123</span><button type="button" onclick="fill('13800000001','demo123')">13800000001 数码用户</button><button type="button" onclick="fill('13800000002','demo123')">13800000002 美妆用户</button><a href="/register">注册新用户</a><a href="/merchant/login">商家登录</a></div>
 </div>
-<div class="auth-art"><div class="auth-orbit orbit-a"></div><div class="auth-orbit orbit-b"></div><div class="auth-symbol">✦</div><p>“同一个手机号，<br>连接同一位用户。”</p></div>
+<div class="auth-art"><div class="auth-orbit orbit-a"></div><div class="auth-orbit orbit-b"></div><div class="auth-symbol">✦</div><p>“每一次浏览，<br>慢慢读懂你的偏好。”</p></div>
 <script>function fill(phone,pass){document.getElementById('phone').value=phone;document.getElementById('password').value=pass;}</script>
 </body></html>

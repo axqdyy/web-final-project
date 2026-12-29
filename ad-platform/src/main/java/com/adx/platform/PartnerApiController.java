@@ -81,6 +81,26 @@ public class PartnerApiController {
         return identityResponse(account.userUid(), account.phone(), account.displayName());
     }
 
+    @PostMapping("/profiles/resolve")
+    public Map<String, Object> resolveProfile(@RequestBody ProfileResolveRequest request) {
+        String phone = request.phone() == null ? "" : request.phone().trim();
+        if (!phone.matches("1\\d{10}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请输入 11 位手机号");
+        }
+        List<IdentityAccount> accounts = jdbc.query("""
+                SELECT user_uid,phone,password_hash,display_name,status
+                FROM consumer_accounts WHERE phone=?
+                """, (rs, i) -> new IdentityAccount(rs.getString("user_uid"),
+                rs.getString("phone"), rs.getString("password_hash"),
+                rs.getString("display_name"), rs.getString("status")), phone);
+        if (accounts.isEmpty() || !"ACTIVE".equals(accounts.getFirst().status())
+                || !interests.hasEffectiveProfile(accounts.getFirst().userUid())) {
+            return Map.of("found", false);
+        }
+        // Read-only lookup for media partners. Never create or modify a consumer account here.
+        return Map.of("found", true, "profileUid", accounts.getFirst().userUid());
+    }
+
     @PostMapping("/tracking/product-view")
     public Map<String, Object> track(@RequestBody ProductViewRequest request) {
         if (blank(request.eventId()) || blank(request.userUid()) || blank(request.productRef())) {
@@ -225,6 +245,9 @@ public class PartnerApiController {
     }
 
     public record IdentityLoginRequest(String phone, String password) {
+    }
+
+    public record ProfileResolveRequest(String phone) {
     }
 
     private record IdentityAccount(String userUid, String phone, String passwordHash,

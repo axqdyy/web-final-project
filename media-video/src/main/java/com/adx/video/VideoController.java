@@ -46,13 +46,15 @@ public class VideoController {
             .withZone(ZoneId.of("Asia/Shanghai"));
     private final AdPlatformClient platform;
     private final JdbcTemplate jdbc;
+    private final SiteAccounts accounts;
     private final String slotCode;
     private final Path uploadDirectory = Paths.get("data", "video", "uploads").toAbsolutePath().normalize();
 
-    public VideoController(AdPlatformClient platform, JdbcTemplate jdbc,
+    public VideoController(AdPlatformClient platform, JdbcTemplate jdbc, SiteAccounts accounts,
                            @Value("${app.slot-code}") String slotCode) {
         this.platform = platform;
         this.jdbc = jdbc;
+        this.accounts = accounts;
         this.slotCode = slotCode;
     }
 
@@ -76,8 +78,13 @@ public class VideoController {
         model.addAttribute("videos", visible);
         model.addAttribute("allCount", allVideos.size());
         model.addAttribute("commentsByVideo", commentsByVideo());
-        model.addAttribute("ad", keyword.isBlank() && userUid != null
-                ? platform.request(slotCode, userUid) : null);
+        String adProfileId = (String) session.getAttribute("adProfileId");
+        if (userUid != null && (adProfileId == null || adProfileId.isBlank())) {
+            adProfileId = accounts.ensureAdProfile(userUid);
+            if (adProfileId != null) session.setAttribute("adProfileId", adProfileId);
+        }
+        model.addAttribute("ad", keyword.isBlank() && adProfileId != null
+                ? platform.request(slotCode, adProfileId) : null);
         model.addAttribute("consumerUid", userUid);
         model.addAttribute("consumerName", session.getAttribute("consumerName"));
         model.addAttribute("consumerPhone", session.getAttribute("consumerPhone"));
@@ -356,14 +363,14 @@ public class VideoController {
     public String login(@RequestParam String phone, @RequestParam String password,
                         @RequestParam(required = false) String next,
                         HttpSession session, Model model) {
-        AdPlatformClient.IdentityResult identity = platform.loginIdentity(phone, password);
-        if (!identity.found()) {
-            model.addAttribute("error", identity.displayName());
+        SiteAccounts.AuthResult result = accounts.login(phone, password);
+        if (!result.success()) {
+            model.addAttribute("error", result.message());
             model.addAttribute("phone", phone);
             model.addAttribute("next", safeNext(next));
             return "login";
         }
-        establishSession(session, identity);
+        establishSession(session, result);
         return "redirect:" + (next == null || next.isBlank() ? "/" : safeNext(next));
     }
 
@@ -378,26 +385,24 @@ public class VideoController {
     public String register(@RequestParam String phone, @RequestParam String password,
                            @RequestParam String displayName, @RequestParam(required = false) String next,
                            HttpSession session, Model model) {
-        AdPlatformClient.IdentityResult identity = platform.registerIdentity(phone, password, displayName);
-        if (!identity.found()) {
-            model.addAttribute("error", identity.displayName());
+        SiteAccounts.AuthResult result = accounts.register(phone, password, displayName);
+        if (!result.success()) {
+            model.addAttribute("error", result.message());
             model.addAttribute("phone", phone);
             model.addAttribute("displayName", displayName);
             model.addAttribute("next", safeNext(next));
             return "register";
         }
-        establishSession(session, identity);
+        establishSession(session, result);
         return "redirect:" + (next == null || next.isBlank() ? "/" : safeNext(next));
     }
 
-    private void establishSession(HttpSession session, AdPlatformClient.IdentityResult identity) {
-        session.setAttribute("consumerUid", identity.userUid());
-        session.setAttribute("consumerPhone", identity.phone());
-        session.setAttribute("consumerName", identity.displayName());
-        jdbc.update("""
-                INSERT INTO site_users(user_uid,display_name,joined_at) VALUES(?,?,?)
-                ON CONFLICT(user_uid) DO UPDATE SET display_name=excluded.display_name
-                """, identity.userUid(), identity.displayName(), Instant.now().toString());
+    private void establishSession(HttpSession session, SiteAccounts.AuthResult account) {
+        session.setAttribute("consumerUid", account.userUid());
+        session.setAttribute("consumerPhone", account.phone());
+        session.setAttribute("consumerName", account.displayName());
+        if (account.adProfileId() == null) session.removeAttribute("adProfileId");
+        else session.setAttribute("adProfileId", account.adProfileId());
     }
 
     private String safeNext(String next) {
@@ -410,6 +415,7 @@ public class VideoController {
         session.removeAttribute("consumerUid");
         session.removeAttribute("consumerPhone");
         session.removeAttribute("consumerName");
+        session.removeAttribute("adProfileId");
         return "redirect:/";
     }
 

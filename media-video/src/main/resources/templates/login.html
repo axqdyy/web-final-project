@@ -19,7 +19,7 @@
         <div class="auth-card">
             <span class="auth-eyebrow">WELCOME BACK</span>
             <h1>登录片刻映像</h1>
-            <p class="auth-lead">用一个账号，收藏喜欢的片段、留下评论，也让每一次刷到都更贴近你的兴趣。</p>
+            <p class="auth-lead">使用在片刻映像单独注册的账号登录。账号只保存在本站；如果该手机号已在购物平台形成兴趣画像，我们才会匹配更相关的品牌内容。</p>
             <form class="auth-form" method="post" action="/login">
                 <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
                 <label class="auth-field">手机号<input name="phone" th:value="${phone}" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入手机号" required></label>

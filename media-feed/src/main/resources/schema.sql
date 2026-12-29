@@ -18,6 +18,17 @@ CREATE TABLE IF NOT EXISTS site_users (
     display_name TEXT NOT NULL,
     joined_at TEXT NOT NULL
 );
+
+-- Credentials live only in this media site's database.
+CREATE TABLE IF NOT EXISTS site_accounts (
+    user_uid TEXT PRIMARY KEY,
+    phone TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    ad_profile_id TEXT,
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS feed_posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_uid TEXT NOT NULL,

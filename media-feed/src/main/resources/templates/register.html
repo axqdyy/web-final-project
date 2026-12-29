@@ -19,7 +19,7 @@
         <div class="feed-auth-form">
             <span class="auth-eyebrow">JOIN THE SQUARE</span>
             <h1>成为微风的新朋友</h1>
-            <p class="feed-auth-lead">填写昵称、手机号和密码即可注册。注册成功后会回到微风广场，你的分享也会立刻出现在动态里。</p>
+            <p class="feed-auth-lead">填写昵称、手机号和密码，账号只保存在微风广场。注册不会在其他媒体站或广告平台创建账号，你的分享会立刻出现在本站动态里。</p>
             <form method="post" action="/register">
                 <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
                 <label class="feed-auth-field">昵称<input name="displayName" th:value="${displayName}" maxlength="20" autocomplete="nickname" placeholder="朋友们怎么称呼你？" required></label>

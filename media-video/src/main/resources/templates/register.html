@@ -19,7 +19,7 @@
         <div class="auth-card">
             <span class="auth-eyebrow">CREATE AN ACCOUNT</span>
             <h1>加入片刻映像</h1>
-            <p class="auth-lead">填写昵称、手机号和密码即可完成注册。这个账号也会被生态内的其他站点识别。</p>
+            <p class="auth-lead">填写昵称、手机号和密码，账号只保存在片刻映像。注册不会在其他媒体站或广告平台创建账号；是否有精准广告，取决于购物平台是否已有该手机号的兴趣画像。</p>
             <form class="auth-form" method="post" action="/register">
                 <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
                 <label class="auth-field">昵称<input name="displayName" th:value="${displayName}" maxlength="20" autocomplete="nickname" placeholder="想让大家怎么称呼你？" required></label>

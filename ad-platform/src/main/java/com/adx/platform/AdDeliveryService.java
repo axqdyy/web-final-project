@@ -28,6 +28,11 @@ public class AdDeliveryService {
     public DeliveryResult deliver(String mediaRef, String slotCode, String userUid) {
         validateMediaAndSlot(mediaRef, slotCode);
         Map<String, Double> profile = interests.effectiveScores(userUid);
+        boolean hasEffectiveProfile = profile.values().stream()
+                .anyMatch(score -> score >= InterestService.MIN_EFFECTIVE_SCORE);
+        if (!hasEffectiveProfile) {
+            return null;
+        }
         String now = Instant.now().toString();
         List<Candidate> candidates = jdbc.query("""
                 SELECT c.id campaign_id,c.status campaign_status,c.billing_type,c.bid_cents,
@@ -63,6 +68,7 @@ public class AdDeliveryService {
                     }
                     return Integer.compare(a.candidate().bidCents(), b.candidate().bidCents());
                 })
+                .filter(ranked -> ranked.relevance() > 0)
                 .map(Ranked::candidate).orElse(null);
         if (chosen == null) {
             return null;
@@ -187,7 +193,8 @@ public class AdDeliveryService {
         for (String tag : splitNullable(c.targetTags())) {
             score += profile.getOrDefault(tag, 0.0);
         }
-        if (c.creativeType().equals("VIDEO")) {
+        // Tiny creative preference only breaks ties between relevant campaigns.
+        if (score > 0 && c.creativeType().equals("VIDEO")) {
             score += ThreadLocalRandom.current().nextDouble(0, 0.01);
         }
         return score;

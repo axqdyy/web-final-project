@@ -113,7 +113,7 @@ public class AdminController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "无效账号状态");
         }
         jdbc.update("UPDATE consumer_accounts SET status=? WHERE id=?", status, id);
-        redirect.addFlashAttribute("success", "用户账号状态已更新");
+        redirect.addFlashAttribute("success", "购物用户状态已更新");
         return "redirect:/admin/accounts";
     }
 

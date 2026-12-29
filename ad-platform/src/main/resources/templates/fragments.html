@@ -9,7 +9,7 @@
     <nav th:if="${currentUser != null}">
         <a th:if="${currentUser.role == 'ADMIN'}" href="/admin">运营总览</a>
         <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/members">会员管理</a>
-        <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/accounts">用户账号</a>
+        <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/accounts">购物用户</a>
         <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/ads">广告审核</a>
         <a th:if="${currentUser.role == 'ADMIN'}" href="/admin/profiles">兴趣档案</a>
         <a th:if="${currentUser.role == 'ADVERTISER'}" href="/advertiser">投放工作台</a>

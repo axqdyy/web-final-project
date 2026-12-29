@@ -12,6 +12,7 @@ import java.util.Map;
 
 @Service
 public class InterestService {
+    public static final double MIN_EFFECTIVE_SCORE = 0.05;
     private final JdbcTemplate jdbc;
 
     public InterestService(JdbcTemplate jdbc) {
@@ -65,6 +66,11 @@ public class InterestService {
                     result.put(rs.getString("tag"), rs.getDouble("score") * decay);
                 }, userUid);
         return result;
+    }
+
+    public boolean hasEffectiveProfile(String userUid) {
+        return effectiveScores(userUid).values().stream()
+                .anyMatch(score -> score >= MIN_EFFECTIVE_SCORE);
     }
 
     public List<InterestRow> profiles() {
