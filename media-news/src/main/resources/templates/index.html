@@ -3,115 +3,248 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>今日透镜 · 看见正在发生的世界</title>
+    <meta name="theme-color" content="#f5f1e8">
+    <title th:text="${browseMode and !q.isBlank()} ? q + ' · 今日透镜' : '今日透镜 · 看见正在发生的世界'">今日透镜 · 看见正在发生的世界</title>
     <link rel="stylesheet" href="/css/news.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V5.5a1 1 0 0 1 1-1Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
 <header class="news-header">
-    <a class="news-brand" href="/">
+    <a class="news-brand" href="/" aria-label="今日透镜首页">
         <span class="lens-mark"><i></i></span>
         <span><strong>今日透镜</strong><small>LENS TODAY</small></span>
     </a>
-    <nav><a class="active" href="/">首页</a><a href="#">城市</a><a href="#">科技</a><a href="#">文化</a><a href="#">生活</a></nav>
-    <div class="news-tools"><span>2026.11.30 · 上海</span><button>⌕</button><a href="/operator">媒体运营</a><a th:if="${consumerUid == null}" class="header-login" href="/login">用户登录</a><a th:if="${consumerUid == null}" class="header-register" href="/register">注册</a><form th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form></div>
+    <nav aria-label="栏目导航">
+        <a href="/" th:classappend="${!browseMode} ? ' active'">首页</a>
+        <a th:each="item : ${sections}" th:href="@{/(section=${item})}" th:classappend="${activeSection == item} ? ' active'" th:text="${item}">城市</a>
+    </nav>
+    <div class="news-tools">
+        <span class="issue-date"><i></i><span th:text="${issueDate}">2026.12.29</span> · 上海</span>
+        <form class="header-search" method="get" action="/" role="search">
+            <input name="q" th:value="${q}" placeholder="搜索报道" aria-label="搜索报道" autocomplete="off">
+            <button type="submit" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></button>
+        </form>
+        <a class="operator-entry" href="/operator">运营台</a>
+        <th:block th:if="${consumerUid == null}">
+            <a class="header-register" href="/register">注册</a>
+            <a class="header-login" href="/login">登录</a>
+        </th:block>
+        <th:block th:if="${consumerUid != null}">
+            <a class="saved-link" th:classappend="${savedView} ? ' active'" href="/?view=saved" title="我的收藏"><svg class="icon"><use href="#i-bookmark"/></svg><span>收藏</span><b th:text="${savedCount}">0</b></a>
+            <div class="user-chip" title="当前账号"><span class="user-orb" th:text="${#strings.substring(consumerName,0,1)}">星</span><span class="user-name" th:text="${consumerName}">星辰</span></div>
+            <form class="header-account" method="post" action="/logout"><button type="submit" aria-label="退出登录" title="退出登录"><svg class="icon"><use href="#i-logout"/></svg><span>退出</span></button></form>
+        </th:block>
+        <button class="mobile-search-toggle" type="button" data-toggle-search aria-label="搜索报道"><svg class="icon"><use href="#i-search"/></svg></button>
+    </div>
 </header>
+<form class="mobile-search-drawer" method="get" action="/" role="search">
+    <input name="q" th:value="${q}" placeholder="搜索报道、栏目或作者" aria-label="搜索报道" autocomplete="off">
+    <button type="submit">搜索</button>
+</form>
+
 <main>
-    <section class="news-lead">
-        <div class="lead-image">
-            <div class="sun"></div><div class="hill h1"></div><div class="hill h2"></div>
-            <span class="photo-caption">CITY / 06:42 AM</span>
+    <th:block th:unless="${browseMode}">
+        <section class="news-lead" th:if="${lead != null}">
+            <a class="lead-image" th:href="@{/article/{id}(id=${lead.id})}" aria-label="阅读封面报道">
+                <img th:src="@{'/images/news-' + ${lead.cover} + '.svg'}" alt="">
+                <span class="lead-shade"></span>
+                <span class="photo-caption"><i>COVER STORY</i><span th:text="'NO. ' + ${#numbers.formatInteger(lead.id,2)}">NO. 01</span></span>
+            </a>
+            <div class="lead-copy">
+                <div class="kicker"><span></span><span th:text="'今日封面 · ' + ${lead.section}">今日封面 · 城市</span></div>
+                <h1><a th:href="@{/article/{id}(id=${lead.id})}" th:text="${lead.title}">城市醒来之前，他们在做什么？</a></h1>
+                <p th:text="${lead.summary}">导语</p>
+                <div class="byline">
+                    <span class="byline-author"><b th:text="${#strings.substring(lead.author,0,1)}">林</b><span><strong th:text="${lead.author}">林深度</strong><small>特约撰稿人</small></span></span>
+                    <span class="byline-rule"></span>
+                    <span class="read-time"><svg class="icon"><use href="#i-clock"/></svg><span th:text="${lead.readingMinutes} + ' 分钟阅读'">8 分钟阅读</span></span>
+                </div>
+                <a class="lead-read" th:href="@{/article/{id}(id=${lead.id})}">阅读封面故事 <span><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+            </div>
+            <aside class="trending">
+                <div class="side-heading"><span>TRENDING</span><strong>正在关注</strong></div>
+                <ol>
+                    <li th:each="item, stat : ${trending}">
+                        <a th:href="@{/article/{id}(id=${item.id})}">
+                            <b th:text="${#numbers.formatInteger(stat.count,2)}">01</b>
+                            <span><strong th:text="${item.title}">话题</strong><small th:text="'深度 · ' + ${item.readingMinutes} + ' 分钟'">深度 · 5 分钟</small></span>
+                        </a>
+                    </li>
+                </ol>
+                <span class="trend-note">编辑部今日推荐</span>
+            </aside>
+        </section>
+        <div class="story-divider" th:if="${lead != null}"><span>LATEST STORIES</span><i></i><small>今日更新 · 9 篇报道</small></div>
+    </th:block>
+
+    <section class="browse-head" th:if="${browseMode}">
+        <div class="browse-title">
+            <div class="kicker"><span></span><span th:text="${savedView ? 'MY READING' : (q.isBlank() ? 'SECTION' : 'SEARCH')}">SECTION</span></div>
+            <h1 th:if="${savedView}">我的收藏<span>.</span></h1>
+            <h1 th:if="${!savedView and !q.isBlank()}">关于“<span th:text="${q}">关键词</span>”的报道<span>.</span></h1>
+            <h1 th:if="${!savedView and q.isBlank()}"><span th:text="${activeSection}">城市</span>栏目<span>.</span></h1>
+            <p th:if="${savedView}">你愿意再读一遍的故事，都在这里。</p>
+            <p th:if="${!savedView and !q.isBlank()}">在标题、导语与正文中检索，共找到 <b th:text="${resultCount}">0</b> 篇报道。</p>
+            <p th:if="${!savedView and q.isBlank()}">换个视角看日常，这里有 <b th:text="${resultCount}">0</b> 篇来自该栏目的记录。</p>
         </div>
-        <div class="lead-copy">
-            <span class="kicker">今日封面 · CITY</span>
-            <h1><a href="/article/1">城市醒来之前，<br><em>他们在做什么？</em></a></h1>
-            <p>清晨四点半，面包房的第一炉香气、环卫车驶过湿润街道的声音，以及地铁检修工最后一遍确认——城市的一天，从这些不被看见的时刻开始。</p>
-            <div class="byline"><span>记者 / 林深度</span><span>8 分钟阅读</span></div>
+        <div class="section-tabs" th:unless="${savedView}">
+            <a href="/" th:classappend="${activeSection.isBlank() and q.isBlank()} ? ' active'">全部</a>
+            <a th:each="item : ${sections}" th:href="@{/(section=${item})}" th:classappend="${activeSection == item} ? ' active'" th:text="${item}">城市</a>
         </div>
-        <aside class="trending">
-            <span class="side-title">正在关注</span>
-            <ol>
-                <li><b>01</b><span>年轻人重新走进线下书店</span></li>
-                <li><b>02</b><span>一张照片背后的城市气候</span></li>
-                <li><b>03</b><span>公共空间里的“第三生活”</span></li>
-                <li><b>04</b><span>AI 时代，我们如何保存记忆</span></li>
-            </ol>
-        </aside>
+        <a class="clear-filter" th:if="${savedView or !q.isBlank() or !activeSection.isBlank()}" href="/">清除筛选 <svg class="icon"><use href="#i-close"/></svg></a>
     </section>
 
-    <div class="story-divider"><span>LATEST STORIES</span><i></i><small>持续更新</small></div>
+    <section class="story-layout" th:classappend="${browseMode} ? ' browse-layout'">
+        <div class="stories-column">
+            <div class="stories-empty" th:if="${#lists.isEmpty(articles)}">
+                <span class="empty-mark">“</span>
+                <h2 th:text="${savedView ? '收藏夹还空着' : (q.isBlank() ? '这里暂时没有报道' : '没有找到相关报道')}">没有找到相关报道</h2>
+                <p th:if="${savedView}">读到打动你的文章时，点一下收藏，稍后可以在这里继续阅读。</p>
+                <p th:if="${!savedView}">试试更宽泛的关键词，或者回到首页看看编辑今天推荐了什么。</p>
+                <a class="read-more" href="/">回到首页</a>
+            </div>
 
-    <section class="story-layout">
-        <div class="story-grid">
-            <article class="story-card" th:each="article, stat : ${articles}" th:if="${stat.index < 3}">
-                <div class="story-art" th:class="'story-art art-' + ${stat.count}">
-                    <span th:text="${article.readingMinutes}">06</span>
-                    <i th:text="${stat.count == 1 ? '◒' : (stat.count == 2 ? '⌁' : '◇')}">◒</i>
+            <th:block th:unless="${browseMode}">
+                <div class="story-grid" th:if="${!#lists.isEmpty(articles)}">
+                    <article class="story-card" th:each="article, stat : ${articles}" th:if="${stat.index < 3}">
+                        <a class="story-art" th:href="@{/article/{id}(id=${article.id})}">
+                            <img th:src="@{'/images/news-' + ${article.cover} + '.svg'}" alt="">
+                            <span class="story-number" th:text="${#numbers.formatInteger(stat.count + 1,2)}">02</span>
+                            <span class="story-arrow"><svg class="icon"><use href="#i-arrow-up"/></svg></span>
+                        </a>
+                        <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
+                        <h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章标题</a></h2>
+                        <p th:text="${article.summary}">摘要</p>
+                        <div class="story-foot"><a th:href="@{/article/{id}(id=${article.id})}">阅读全文 <svg class="icon"><use href="#i-arrow"/></svg></a><span th:text="'文 / ' + ${article.author}">文 / 作者</span></div>
+                    </article>
                 </div>
-                <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
-                <h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章标题</a></h2>
-                <p th:text="${article.summary}">摘要</p>
-                <a th:href="@{/article/{id}(id=${article.id})}">阅读全文 →</a>
-            </article>
+                <section class="more-stories" th:if="${articles.size() > 3}">
+                    <header><div><small>MORE TO READ</small><h2>继续阅读</h2></div><span>更多深度报道</span></header>
+                    <div class="more-list">
+                        <article class="more-card" th:each="article, stat : ${articles}" th:if="${stat.index >= 3}">
+                            <a class="more-art" th:href="@{/article/{id}(id=${article.id})}"><img th:src="@{'/images/news-' + ${article.cover} + '.svg'}" alt=""></a>
+                            <div class="more-copy">
+                                <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
+                                <h3><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章标题</a></h3>
+                                <p th:text="${article.summary}">摘要</p>
+                                <a class="more-link" th:href="@{/article/{id}(id=${article.id})}"><span th:text="'文 / ' + ${article.author}">作者</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </th:block>
+
+            <div class="story-grid browse-grid" th:if="${browseMode and !#lists.isEmpty(articles)}">
+                <article class="story-card" th:each="article, stat : ${articles}">
+                    <a class="story-art" th:href="@{/article/{id}(id=${article.id})}">
+                        <img th:src="@{'/images/news-' + ${article.cover} + '.svg'}" alt="">
+                        <span class="story-number" th:text="${#numbers.formatInteger(stat.count,2)}">01</span>
+                        <span class="saved-ribbon" th:if="${savedIds.contains(article.id)}"><svg class="icon"><use href="#i-bookmark"/></svg>已收藏</span>
+                        <span class="story-arrow"><svg class="icon"><use href="#i-arrow-up"/></svg></span>
+                    </a>
+                    <div class="story-meta"><span th:text="${article.section}">栏目</span><small th:text="${article.readingMinutes} + ' MIN READ'">分钟</small></div>
+                    <h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章标题</a></h2>
+                    <p th:text="${article.summary}">摘要</p>
+                    <div class="story-foot"><a th:href="@{/article/{id}(id=${article.id})}">阅读全文 <svg class="icon"><use href="#i-arrow"/></svg></a><span th:text="'文 / ' + ${article.author}">文 / 作者</span></div>
+                </article>
+            </div>
         </div>
 
         <aside class="ad-rail">
-            <div class="ad-label"><span>ADVERTISEMENT</span><small>精准推荐</small></div>
-            <div class="native-ad" th:if="${ad != null}">
-                <div class="ad-visual" th:classappend="${ad.creativeType == 'VIDEO' ? ' video' : ''}">
-                    <span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
-                    <small th:text="${ad.productName}">商品</small>
-                    <b th:text="'兴趣匹配 · #' + ${ad.matchedTag}">兴趣标签</b>
+            <th:block th:if="${ad != null}">
+                <div class="ad-label"><span>ADVERTISEMENT</span><small>品牌特约</small></div>
+                <div class="native-ad">
+                    <div class="ad-visual" th:classappend="${ad.creativeType == 'VIDEO'} ? ' video'">
+                        <span class="ad-orbit"></span><span class="ad-orbit inner"></span>
+                        <span class="ad-glyph" th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
+                        <small th:text="${ad.sponsor}">品牌</small>
+                        <b th:text="'兴趣匹配 · #' + ${ad.matchedTag}">兴趣标签</b>
+                    </div>
+                    <div class="ad-content">
+                        <span class="ad-product" th:text="${ad.productName} + ' · 品牌故事'">商品</span>
+                        <h3 th:text="${ad.title}">广告标题</h3>
+                        <p th:text="${ad.description}">广告描述</p>
+                        <a class="ad-cta" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
+                            <span>了解更多</span><span class="ad-cta-icon"><svg class="icon"><use href="#i-arrow-up"/></svg></span>
+                        </a>
+                    </div>
                 </div>
-                <div class="ad-content">
-                    <span th:text="${ad.sponsor} + ' · 品牌故事'">品牌</span>
-                    <h3 th:text="${ad.title}">广告标题</h3>
-                    <p th:text="${ad.description}">广告描述</p>
-                    <a class="ad-cta" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
-                        了解更多 <span>↗</span>
-                    </a>
+            </th:block>
+
+            <section class="letter-card" id="letter">
+                <div class="letter-top"><span class="letter-seal"><svg class="icon"><use href="#i-mail"/></svg></span><small>THE LENS LETTER</small></div>
+                <h3>每周一封，<br>看见世界的不同切面。</h3>
+                <p>编辑部的深度精选与城市观察，每周日安静抵达。</p>
+                <div class="letter-success" th:if="${subscribed}">
+                    <span><svg class="icon"><use href="#i-check"/></svg></span>
+                    <div><strong>订阅成功</strong><small>下一期《透镜来信》会送到你的邮箱。</small></div>
                 </div>
-            </div>
-            <div class="fallback-ad" th:if="${ad == null}">
-                <span>BRAND STORY</span><h3>让阅读留一点呼吸</h3><p>广告平台暂无可用投放，媒体站保持内容优先。</p>
-            </div>
-            <div class="visitor-trace">
-                <span>CONSUMER ACCOUNT</span>
-                <div th:if="${consumerUid != null}">
-                    <strong th:text="${consumerName}">用户</strong>
-                    <code th:text="${consumerUid}">USR-...</code>
-                    <p th:text="'手机号：' + ${consumerPhone}">手机号</p>
-                </div>
-                <div th:if="${consumerUid == null}" class="login-prompt">
-                    <strong>登录后查看个性化内容</strong>
-                    <p>使用手机号和密码登录，平台将识别账号并匹配相关广告。</p>
-                    <a href="/login">用户登录 →</a>
-                </div>
+                <form class="letter-form" th:unless="${subscribed}" method="post" action="/newsletter">
+                    <label class="sr-only" for="letter-email">邮箱地址</label>
+                    <input id="letter-email" type="email" name="email" maxlength="120" placeholder="你的邮箱地址" required autocomplete="email">
+                    <button type="submit">订阅周刊 <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </form>
+                <p class="letter-error" th:if="${newsletterError}">邮箱格式好像不太对，请再检查一下。</p>
+                <small class="letter-note">无广告打扰 · 随时可退订</small>
+            </section>
+
+            <div class="rail-quote" th:if="${!browseMode}">
+                <small>EDITOR'S NOTE</small>
+                <p>“在信息涌来之前，先坐下来，听一座城市慢慢醒来。”</p>
+                <span>— 本期责任编辑 林深度</span>
             </div>
         </aside>
     </section>
-
-    <section class="editor-row">
-        <article th:each="article, stat : ${articles}" th:if="${stat.index == 3}">
-            <div class="editor-number">04</div>
-            <div><span th:text="${article.section}">栏目</span><h2><a th:href="@{/article/{id}(id=${article.id})}" th:text="${article.title}">文章</a></h2><p th:text="${article.summary}">摘要</p></div>
-        </article>
-        <div class="newsletter"><span>THE LENS LETTER</span><strong>每周一封，看见世界的不同切面。</strong><a href="#">订阅 →</a></div>
-    </section>
 </main>
+
 <footer>
-    <strong>今日透镜</strong><span>独立新闻站 · news.db</span>
-    <div><a href="https://shop.axqdyy.tech">星河优选</a><a href="https://ad.axqdyy.tech">灯塔广告平台</a><a href="https://feed.axqdyy.tech">微风广场</a><a href="https://video.axqdyy.tech">片刻映像</a></div>
+    <div class="footer-brand"><strong>今日透镜</strong><small>LENS TODAY · 看见正在发生的世界</small></div>
+    <span class="footer-note">保持好奇，保持在场。</span>
+    <div class="footer-links"><a href="https://shop.axqdyy.tech">星河优选</a><a href="https://ad.axqdyy.tech">灯塔广告平台</a><a href="https://feed.axqdyy.tech">微风广场</a><a href="https://video.axqdyy.tech">片刻映像</a></div>
 </footer>
+
 <script th:if="${ad != null}" th:inline="javascript">
-window.addEventListener('load', function () {
-  setTimeout(function () {
-    fetch('/api/impression', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0})
-    }).catch(function () {});
-  }, 900);
-});
+(function () {
+    var payload = {serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0};
+    var reported = false;
+    function report() {
+        if (reported) return;
+        reported = true;
+        fetch('/api/impression', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)}).catch(function () {});
+    }
+    window.addEventListener('load', function () {
+        var ad = document.querySelector('.native-ad');
+        if (!ad) return;
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.35) { report(); observer.disconnect(); }
+                });
+            }, {threshold: [0.35]});
+            observer.observe(ad);
+        } else { setTimeout(report, 900); }
+    });
+})();
+</script>
+<script th:inline="javascript">
+(function () {
+    var toggle = document.querySelector('[data-toggle-search]');
+    if (toggle) toggle.addEventListener('click', function () {
+        document.body.classList.toggle('search-open');
+        if (document.body.classList.contains('search-open')) setTimeout(function () { document.querySelector('.mobile-search-drawer input').focus(); }, 40);
+    });
+})();
 </script>
 </body>
 </html>

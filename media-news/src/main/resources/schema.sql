@@ -32,3 +32,10 @@ CREATE TABLE IF NOT EXISTS article_comments (
     content TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    email TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_news_comments_article ON article_comments(article_key,id);

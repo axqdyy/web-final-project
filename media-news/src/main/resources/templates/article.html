@@ -1,1 +1,148 @@
-<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="${article.title} + ' · 今日透镜'">文章</title><link rel="stylesheet" href="/css/news.css"></head><body><header class="news-header"><a class="news-brand" href="/"><span class="lens-mark"><i></i></span><span><strong>今日透镜</strong><small>LENS TODAY</small></span></a><nav><a href="/">返回首页</a></nav><div class="news-tools"><a th:if="${consumerUid == null}" class="header-login" href="/login">用户登录</a><form th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button>退出</button></form></div></header><main class="article-page"><span class="kicker" th:text="${article.section} + ' · ' + ${article.readingMinutes} + ' MIN READ'">栏目</span><h1 th:text="${article.title}">标题</h1><p class="article-deck" th:text="${article.summary}">摘要</p><div class="article-art"><span>✦</span></div><article class="article-body" th:text="${article.body}">正文</article><div class="article-actions"><form method="post" th:action="@{/article/{id}/bookmark(id=${article.id})}"><button class="read-more" th:text="${bookmarked ? '取消收藏' : '收藏文章'}">收藏文章</button></form><a href="/">返回首页</a></div><section class="comment-section"><h2>读者评论</h2><form th:if="${consumerUid != null}" method="post" th:action="@{/article/{id}/comments(id=${article.id})}"><textarea name="content" maxlength="500" placeholder="写下你的看法..." required></textarea><button class="read-more" type="submit">发表评论</button></form><p th:if="${consumerUid == null}"><a href="/login">登录后参与评论 →</a></p><div class="comment-list"><article th:each="comment : ${comments}"><strong th:text="${comment.displayName}">用户</strong><small th:text="${#strings.substring(comment.createdAt,0,16)}">时间</small><p th:text="${comment.content}">评论</p></article></div></section></main></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f1e8">
+    <title th:text="${article.title} + ' · 今日透镜'">文章 · 今日透镜</title>
+    <link rel="stylesheet" href="/css/news.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body class="article-body-page">
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V5.5a1 1 0 0 1 1-1Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5.2l-1.7 2v-9.5a7.5 7.5 0 0 1 7.5-7.5h1.5a7.5 7.5 0 0 1 7.5 7.5Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></symbol>
+</svg>
+<header class="news-header">
+    <a class="news-brand" href="/" aria-label="今日透镜首页">
+        <span class="lens-mark"><i></i></span>
+        <span><strong>今日透镜</strong><small>LENS TODAY</small></span>
+    </a>
+    <nav aria-label="栏目导航">
+        <a href="/">首页</a><a href="/?section=城市" th:classappend="${article.section == '城市'} ? ' active'">城市</a><a href="/?section=科技" th:classappend="${article.section == '科技'} ? ' active'">科技</a><a href="/?section=生活" th:classappend="${article.section == '生活'} ? ' active'">生活</a><a href="/?section=文化" th:classappend="${article.section == '文化'} ? ' active'">文化</a><a href="/?section=旅行" th:classappend="${article.section == '旅行'} ? ' active'">旅行</a>
+    </nav>
+    <div class="news-tools">
+        <span class="issue-date"><i></i><span th:text="${issueDate}">2026.12.29</span> · 上海</span>
+        <form class="header-search" method="get" action="/" role="search">
+            <input name="q" placeholder="搜索报道" aria-label="搜索报道" autocomplete="off">
+            <button type="submit" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></button>
+        </form>
+        <a class="operator-entry" href="/operator">运营台</a>
+        <th:block th:if="${consumerUid == null}">
+            <a class="header-register" href="/register">注册</a>
+            <a class="header-login" th:href="'/login?next=/article/' + ${article.id}">登录</a>
+        </th:block>
+        <th:block th:if="${consumerUid != null}">
+            <a class="saved-link" href="/?view=saved" title="我的收藏"><svg class="icon"><use href="#i-bookmark"/></svg><span>收藏</span><b th:text="${savedCount}">0</b></a>
+            <div class="user-chip" title="当前账号"><span class="user-orb" th:text="${#strings.substring(consumerName,0,1)}">星</span><span class="user-name" th:text="${consumerName}">星辰</span></div>
+            <form class="header-account" method="post" action="/logout"><button type="submit" aria-label="退出登录" title="退出登录"><svg class="icon"><use href="#i-logout"/></svg><span>退出</span></button></form>
+        </th:block>
+        <button class="mobile-search-toggle" type="button" data-toggle-search aria-label="搜索报道"><svg class="icon"><use href="#i-search"/></svg></button>
+    </div>
+</header>
+<form class="mobile-search-drawer" method="get" action="/" role="search">
+    <input name="q" placeholder="搜索报道、栏目或作者" aria-label="搜索报道" autocomplete="off">
+    <button type="submit">搜索</button>
+</form>
+
+<main class="article-page">
+    <article class="article-shell">
+        <header class="article-header">
+            <div class="article-breadcrumb"><a href="/">首页</a><span>/</span><a th:href="@{/(section=${article.section})}" th:text="${article.section}">栏目</a><span>/</span><span>正文</span></div>
+            <div class="kicker"><span></span><span th:text="${article.section} + ' · 深度报道'">城市 · 深度报道</span></div>
+            <h1 th:text="${article.title}">文章标题</h1>
+            <p class="article-deck" th:text="${article.summary}">导语</p>
+            <div class="article-byline">
+                <span class="author-avatar" th:text="${#strings.substring(article.author,0,1)}">林</span>
+                <div class="author-name"><strong th:text="${article.author}">林深度</strong><small>今日透镜 · 特约作者</small></div>
+                <span class="byline-rule"></span>
+                <span class="article-meta"><svg class="icon"><use href="#i-clock"/></svg><span th:text="${article.readingMinutes} + ' 分钟阅读'">8 分钟阅读</span></span>
+                <span class="article-meta date-meta" th:text="'发表于 ' + ${issueDate}">发表于 2026.12.29</span>
+            </div>
+        </header>
+        <figure class="article-hero">
+            <img th:src="@{'/images/news-' + ${article.cover} + '.svg'}" th:alt="${article.title}">
+            <figcaption><span th:text="'LENS VISUAL · ' + ${article.section}">LENS VISUAL</span><span>今日透镜编辑部制图</span></figcaption>
+        </figure>
+        <div class="article-content">
+            <div class="article-body">
+                <p th:each="paragraph : ${article.paragraphs()}" th:text="${paragraph}">正文段落</p>
+                <div class="article-end"><i></i><span>✦</span><i></i></div>
+                <div class="article-actions">
+                    <form method="post" th:action="@{/article/{id}/bookmark(id=${article.id})}">
+                        <button type="submit" class="bookmark-button" th:classappend="${bookmarked} ? ' is-active'" th:attr="aria-pressed=${bookmarked}">
+                            <svg class="icon"><use href="#i-bookmark"/></svg><span th:text="${bookmarked ? '已收藏 · 点击取消' : '收藏这篇文章'}">收藏这篇文章</span>
+                        </button>
+                    </form>
+                    <div class="article-footnote"><span>文 / </span><strong th:text="${article.author}">作者</strong><small th:text="${article.section} + ' · 今日透镜'">栏目</small></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <section class="related-section" th:if="${!#lists.isEmpty(related)}">
+        <div class="section-caption"><small>KEEP READING</small><h2>同栏目 · 延伸阅读</h2></div>
+        <div class="related-grid">
+            <a class="related-card" th:each="item : ${related}" th:href="@{/article/{id}(id=${item.id})}">
+                <span class="related-art"><img th:src="@{'/images/news-' + ${item.cover} + '.svg'}" alt=""></span>
+                <span class="related-copy"><small th:text="${item.section} + ' · ' + ${item.readingMinutes} + ' 分钟'">栏目 · 5 分钟</small><strong th:text="${item.title}">相关标题</strong><span>阅读全文 <svg class="icon"><use href="#i-arrow"/></svg></span></span>
+            </a>
+        </div>
+    </section>
+
+    <section class="comment-section" id="discussion">
+        <div class="discussion-head">
+            <div><small>LETTERS TO THE EDITOR</small><h2>读者评论 <span th:text="${#lists.size(comments)}">0</span></h2></div>
+            <p>一篇报道读完之后，另一种对话才刚刚开始。</p>
+        </div>
+        <div class="discussion-layout">
+            <div class="comment-compose">
+                <div th:if="${consumerUid != null}">
+                    <div class="compose-user"><span class="author-avatar small" th:text="${#strings.substring(consumerName,0,1)}">星</span><div><strong th:text="${consumerName}">用户</strong><small>以你的账号发表评论</small></div></div>
+                    <form method="post" th:action="@{/article/{id}/comments(id=${article.id})}">
+                        <label class="sr-only" for="comment-content">评论内容</label>
+                        <textarea id="comment-content" name="content" maxlength="500" rows="4" placeholder="写下你的看法…" required></textarea>
+                        <div class="compose-foot"><small>请友善表达，最多 500 字</small><button type="submit">发表评论 <svg class="icon"><use href="#i-send"/></svg></button></div>
+                    </form>
+                </div>
+                <div class="comment-guest" th:if="${consumerUid == null}">
+                    <span class="guest-icon"><svg class="icon"><use href="#i-comment"/></svg></span>
+                    <h3>也想说两句？</h3>
+                    <p>登录后即可在文章下留下你的观点，与更多读者交流。</p>
+                    <a class="read-more" th:href="'/login?next=/article/' + ${article.id}">登录后参与评论</a>
+                </div>
+            </div>
+            <div class="comment-list">
+                <div class="comment-empty" th:if="${#lists.isEmpty(comments)}"><span>“</span><strong>还没有读者留言</strong><p>来做第一个分享感受的人。</p></div>
+                <article class="comment-item" th:each="comment : ${comments}">
+                    <span class="comment-avatar" th:text="${#strings.substring(comment.displayName,0,1)}">读</span>
+                    <div><header><strong th:text="${comment.displayName}">读者</strong><small th:text="${comment.createdAt}">时间</small></header><p th:text="${comment.content}">评论内容</p></div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="footer-brand"><strong>今日透镜</strong><small>LENS TODAY · 看见正在发生的世界</small></div>
+    <span class="footer-note">保持好奇，保持在场。</span>
+    <div class="footer-links"><a href="https://shop.axqdyy.tech">星河优选</a><a href="https://ad.axqdyy.tech">灯塔广告平台</a><a href="https://feed.axqdyy.tech">微风广场</a><a href="https://video.axqdyy.tech">片刻映像</a></div>
+</footer>
+<script>
+(function () {
+    var toggle = document.querySelector('[data-toggle-search]');
+    if (toggle) toggle.addEventListener('click', function () {
+        document.body.classList.toggle('search-open');
+        if (document.body.classList.contains('search-open')) setTimeout(function () { document.querySelector('.mobile-search-drawer input').focus(); }, 40);
+    });
+})();
+</script>
+</body>
+</html>

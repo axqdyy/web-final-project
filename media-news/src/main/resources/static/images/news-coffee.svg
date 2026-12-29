@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8cda5"/><stop offset=".45" stop-color="#c89369"/><stop offset="1" stop-color="#6e3f33"/></linearGradient>
+    <radialGradient id="light"><stop offset="0" stop-color="#fff4d6" stop-opacity=".92"/><stop offset="1" stop-color="#fff4d6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6048"/><stop offset=".5" stop-color="#784432"/><stop offset="1" stop-color="#45251f"/></linearGradient>
+    <radialGradient id="saucer" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#fff8e8"/><stop offset=".7" stop-color="#e7d2b4"/><stop offset="1" stop-color="#b28d70"/></radialGradient>
+    <radialGradient id="cup" cx=".32" cy=".24" r=".9"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#e5c6a1"/><stop offset="1" stop-color="#9d6f55"/></radialGradient>
+    <radialGradient id="coffee" cx=".46" cy=".42" r=".64"><stop offset="0" stop-color="#d89b62"/><stop offset=".55" stop-color="#9b5a33"/><stop offset="1" stop-color="#4e281a"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .78  0 0 0 .06 0"/></filter>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <circle cx="174" cy="96" r="260" fill="url(#light)" opacity=".83"/>
+  <g opacity=".38" fill="#5e392d"><path d="M0 0h276L68 520H0Z"/><path d="M332 0h72L166 520h-66Z"/></g>
+  <path d="M0 274 800 132V520H0Z" fill="url(#table)"/>
+  <g fill="none" stroke="#4a271e" stroke-width="2" opacity=".22"><path d="M0 342 800 202M0 424 800 288M0 496 800 382"/><path d="M132 250q22 150 8 270M422 198q32 158 16 322M654 166q18 160 6 354"/></g>
+  <ellipse cx="515" cy="322" rx="248" ry="108" fill="#24110e" opacity=".42" filter="url(#shadow)"/>
+  <ellipse cx="500" cy="293" rx="220" ry="123" fill="#d5bfa6"/>
+  <ellipse cx="500" cy="279" rx="220" ry="123" fill="url(#saucer)"/>
+  <ellipse cx="500" cy="277" rx="140" ry="78" fill="#d6b898" opacity=".55"/>
+  <ellipse cx="500" cy="276" rx="132" ry="72" fill="#f6e8d1"/>
+
+  <!-- Cup handle -->
+  <path d="M609 212c126-37 141 129 11 139" fill="none" stroke="#b28569" stroke-width="31" stroke-linecap="round"/>
+  <path d="M609 212c126-37 141 129 11 139" fill="none" stroke="url(#cup)" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- Cup viewed from above -->
+  <circle cx="500" cy="250" r="176" fill="url(#cup)"/>
+  <circle cx="500" cy="250" r="156" fill="#f4e3c8"/>
+  <circle cx="500" cy="250" r="143" fill="url(#coffee)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M386 264c36-63 112-86 175-52 34 18 52 50 34 78" stroke="#e8b87c" stroke-width="9" opacity=".44"/>
+    <path d="M410 292c50 26 124 22 171-12" stroke="#d0925b" stroke-width="5" opacity=".48"/>
+  </g>
+  <!-- Latte art rosetta -->
+  <g fill="#f3d6a3" opacity=".94">
+    <path d="M498 198c-22-2-32 16-17 27 18 12 50 9 64-8-15-14-29-18-47-19Z"/>
+    <path d="M497 222c-36-5-52 13-32 25 15 8 38 5 50-6-7-8-12-14-18-19Z" opacity=".88"/>
+    <path d="M501 222c36-5 52 13 32 25-15 8-38 5-50-6 7-8 12-14 18-19Z" opacity=".88"/>
+    <path d="M498 242c-31-3-41 12-24 21 11 6 26 3 34-5-4-6-6-11-10-16Z" opacity=".9"/>
+    <path d="M502 242c31-3 41 12 24 21-11 6-26 3-34-5 4-6 6-11 10-16Z" opacity=".9"/>
+    <path d="M499 263c-21-2-27 9-15 16 9 5 21 2 28-4-5-5-8-8-13-12Z" opacity=".9"/>
+    <path d="M500 279c-12-1-16 6-8 11 6 3 15 1 19-4-4-3-7-5-11-7Z" opacity=".9"/>
+    <path d="M494 301c7 10 21 10 29 0" fill="none" stroke="#f3d6a3" stroke-width="5"/>
+  </g>
+
+  <!-- Steam catching window light -->
+  <g fill="none" stroke="#fff7e9" stroke-linecap="round" filter="url(#soft)" opacity=".48">
+    <path d="M410 129c-29-46 24-62 2-110-7-15-7-31 0-49" stroke-width="11"/>
+    <path d="M486 110c36-55-17-79 12-131" stroke-width="10" opacity=".75"/>
+    <path d="M554 126c-18-32 13-52 5-88" stroke-width="8" opacity=".74"/>
+  </g>
+
+  <!-- Linen, spoon and scattered beans -->
+  <path d="M0 436q125-55 254 3t232 9l-29 72H0Z" fill="#e7dcc8" opacity=".85"/>
+  <g fill="none" stroke="#c6b698" stroke-width="1.2" opacity=".65"><path d="M0 462q125-48 250 5t224 9"/><path d="M0 486q126-45 245 8"/></g>
+  <g transform="rotate(-24 640 386)"><ellipse cx="640" cy="366" rx="23" ry="38" fill="#d9bd97"/><ellipse cx="638" cy="366" rx="15" ry="28" fill="#9e7a62"/><path d="M642 402q19 69 43 132" fill="none" stroke="#dcc19c" stroke-width="9" stroke-linecap="round"/></g>
+  <g fill="#4d271c" stroke="#2f160f" stroke-width="1.5">
+    <g transform="translate(89 370) rotate(22)"><ellipse rx="16" ry="11"/><path d="M-11 0Q0-6 11 0" fill="none" stroke="#b77b54" stroke-width="1.5"/></g>
+    <g transform="translate(132 411) rotate(-31)"><ellipse rx="14" ry="10"/><path d="M-10 0Q0 5 10 0" fill="none" stroke="#b77b54" stroke-width="1.5"/></g>
+    <g transform="translate(64 435) rotate(68)"><ellipse rx="15" ry="10"/><path d="M-10 0Q0-5 10 0" fill="none" stroke="#b77b54" stroke-width="1.5"/></g>
+    <g transform="translate(252 451) rotate(-18)"><ellipse rx="15" ry="10"/><path d="M-10 0Q0-5 10 0" fill="none" stroke="#b77b54" stroke-width="1.5"/></g>
+  </g>
+  <rect width="800" height="520" filter="url(#grain)" opacity=".52"/>
+</svg>

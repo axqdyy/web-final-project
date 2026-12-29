@@ -3,133 +3,444 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>片刻映像 · 刷到此刻</title>
+    <meta name="theme-color" content="#0d0f12">
+    <title th:text="${q != null and !q.isBlank()} ? ${q} + ' · 片刻映像' : '片刻映像 · 刷到此刻'">片刻映像 · 刷到此刻</title>
     <link rel="stylesheet" href="/css/video.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body class="video-body">
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 9v10a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M9.5 20.5v-5.3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5.3"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><path d="M4.5 5.5h12a1 1 0 0 1 1 1v11a2 2 0 0 0 2 2h-13a2 2 0 0 1-2-2v-12Z"/><path d="M17.5 9.5H20v8a1 1 0 0 1-1 1h-1.5"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></symbol>
+    <symbol id="i-feed" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3"/><path d="M16.8 7.2h.01"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 11.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4m0 16h16"/><path d="M8 15.5v-3M12 15.5V8M16 15.5v-5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.4 5.7a5 5 0 0 0-7.1 0L12 7l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.2a5 5 0 0 0 0-7.1Z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5.2l-1.7 2v-9.5a7.5 7.5 0 0 1 7.5-7.5h1.5a7.5 7.5 0 0 1 7.5 7.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+</svg>
+
 <aside class="video-nav">
-    <a class="video-logo" href="/"><span>片</span><strong>片刻</strong></a>
-    <nav>
-        <a class="active"><i>⌂</i><span>推荐</span></a>
-        <a href="https://news.axqdyy.tech"><i>▤</i><span>新闻</span></a>
-        <a href="https://feed.axqdyy.tech"><i>◌</i><span>图文</span></a>
-        <a href="https://shop.axqdyy.tech"><i>◇</i><span>好物</span></a>
-        <a href="/operator"><i>⌁</i><span>运营</span></a>
+    <a class="video-logo" href="/" aria-label="片刻映像首页"><span>片</span><strong>片刻</strong></a>
+    <nav aria-label="主导航">
+        <a class="active" href="/" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>推荐</span></a>
+        <a href="https://news.axqdyy.tech"><svg class="icon"><use href="#i-news"/></svg><span>新闻</span></a>
+        <a href="https://feed.axqdyy.tech"><svg class="icon"><use href="#i-feed"/></svg><span>图文</span></a>
+        <a href="https://shop.axqdyy.tech"><svg class="icon"><use href="#i-bag"/></svg><span>好物</span></a>
+        <a href="/operator"><svg class="icon"><use href="#i-chart"/></svg><span>运营</span></a>
     </nav>
-    <div class="nav-visitor" th:if="${consumerUid != null}"><span>当前账号</span><code th:text="${consumerName}">用户</code></div>
+    <span class="nav-caption">MOMENT<br>VIDEO</span>
 </aside>
+
 <header class="video-top">
-    <a class="mobile-logo" href="/">片刻映像</a>
-    <form><input placeholder="搜索你想看的片刻"><button>⌕</button></form>
-    <div class="top-actions"><span>上传</span><a href="https://ad.axqdyy.tech">广告平台</a><a class="header-login" th:if="${consumerUid == null}" href="/login">用户登录</a><a class="header-register" th:if="${consumerUid == null}" href="/register">注册</a><form class="header-account" th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form><div class="user-orb" th:text="${consumerName == null ? '许' : #strings.substring(consumerName,0,1)}">许</div></div>
+    <a class="mobile-logo" href="/"><span>片</span>片刻映像</a>
+    <form class="search-form" method="get" action="/" role="search">
+        <svg class="icon search-icon"><use href="#i-search"/></svg>
+        <input name="q" th:value="${q}" placeholder="搜索标题、标签或创作者" aria-label="搜索视频" autocomplete="off">
+        <a class="search-clear" th:if="${q != null and !q.isBlank()}" href="/" aria-label="清除搜索"><svg class="icon"><use href="#i-close"/></svg></a>
+        <span class="search-hint" th:if="${q == null or q.isBlank()}">按 Enter 发现</span>
+    </form>
+    <div class="top-actions">
+        <button class="icon-button mobile-search-toggle" type="button" data-toggle-search aria-label="打开搜索"><svg class="icon"><use href="#i-search"/></svg></button>
+        <th:block th:if="${consumerUid != null}">
+            <button class="upload-entry" type="button" data-open-upload><svg class="icon"><use href="#i-upload"/></svg><span>上传作品</span></button>
+        </th:block>
+        <th:block th:if="${consumerUid == null}">
+            <a class="upload-entry" href="/login?next=/?upload=1"><svg class="icon"><use href="#i-upload"/></svg><span>上传作品</span></a>
+        </th:block>
+        <a class="platform-link" href="https://ad.axqdyy.tech">广告平台</a>
+        <th:block th:if="${consumerUid == null}">
+            <a class="header-register" href="/register">注册</a>
+            <a class="header-login" href="/login">登录</a>
+        </th:block>
+        <th:block th:if="${consumerUid != null}">
+            <div class="user-chip" title="当前账号">
+                <span class="user-orb" th:text="${#strings.substring(consumerName,0,1)}">星</span>
+                <span class="user-name" th:text="${consumerName}">用户</span>
+            </div>
+            <form class="header-account" method="post" action="/logout">
+                <button type="submit" aria-label="退出登录" title="退出登录"><svg class="icon"><use href="#i-logout"/></svg><span>退出</span></button>
+            </form>
+        </th:block>
+    </div>
 </header>
+<form class="mobile-search-drawer" method="get" action="/" role="search">
+    <svg class="icon"><use href="#i-search"/></svg>
+    <input name="q" th:value="${q}" placeholder="搜索标题、标签或创作者" aria-label="搜索视频" autocomplete="off">
+    <button type="submit">搜索</button>
+</form>
+
 <main class="video-layout">
-    <section class="video-feed">
-        <article class="video-card scene-1" th:each="video, stat : ${videos}" th:if="${stat.index == 0}">
-            <div class="scene-orb"></div><div class="scene-horizon"></div>
-            <div class="video-badge">沉浸播放 · 自动循环</div>
-            <div class="video-play">▶</div>
+    <section class="video-feed" id="feed">
+        <div class="result-note" th:if="${q != null and !q.isBlank()}">
+            <div><small>SEARCH RESULTS</small><strong>“<span th:text="${q}">关键词</span>” 的搜索结果</strong></div>
+            <span th:text="'找到 ' + ${#lists.size(videos)} + ' 个片刻'">找到 0 个片刻</span>
+            <a href="/">返回推荐</a>
+        </div>
+
+        <article class="video-card" th:each="video, stat : ${videos}"
+                 th:id="'video-' + ${video.key}"
+                 th:classappend="${' scene-' + video.scene}"
+                 th:attr="data-video-key=${video.key},data-duration=${video.uploaded ? 0 : 16 + stat.index * 3}"
+                 tabindex="0">
+            <div class="scene-media">
+                <video th:if="${video.uploaded}" th:src="${video.mediaUrl}" muted loop playsinline preload="metadata"></video>
+                <img th:unless="${video.uploaded}" th:src="@{'/images/video-' + ${video.scene} + '.svg'}" alt="">
+            </div>
+            <div class="scene-shade"></div>
+            <div class="video-topline">
+                <span class="play-state"><i></i><span class="state-running">正在播放</span><span class="state-paused">已暂停</span></span>
+                <span class="video-scene-label" th:text="${video.uploaded ? '原创影像' : '#' + video.visual}">#日落</span>
+            </div>
+            <button class="play-toggle" type="button" th:attr="aria-label='暂停或继续播放：' + ${video.caption}">
+                <svg class="icon icon-play"><use href="#i-play"/></svg>
+                <svg class="icon icon-pause"><use href="#i-pause"/></svg>
+            </button>
+            <div class="video-progress" aria-hidden="true"><span></span></div>
+            <span class="scene-watermark" th:if="${video.uploaded}" th:text="${video.visual}">原创</span>
             <div class="video-meta">
-                <div class="creator-line"><strong th:text="'@' + ${video.author}">作者</strong><button>+ 关注</button></div>
+                <div class="creator-line">
+                    <span class="creator-avatar" th:text="${video.avatar}">山</span>
+                    <div class="creator-name"><strong th:text="'@' + ${video.author}">@作者</strong><small th:text="${video.followLabel} + ' 粉丝'">粉丝</small></div>
+                    <form th:if="${video.canFollow}" method="post" action="/creators/follow">
+                        <input type="hidden" name="authorKey" th:value="${video.authorKey}">
+                        <button class="follow-btn" type="submit" th:classappend="${video.followed} ? ' is-followed'" th:text="${video.followed ? '已关注' : '+ 关注'}">+ 关注</button>
+                    </form>
+                    <span class="own-badge" th:if="${video.own}">我的作品</span>
+                </div>
                 <h2 th:text="${video.caption}">视频标题</h2>
-                <p th:text="${video.tags}">标签</p>
-                <div class="sound-line"><span>♫</span>原声 · 山野放映室</div>
+                <p class="video-desc" th:text="${video.description}">视频简介</p>
+                <div class="video-tags" th:if="${!#lists.isEmpty(video.tagList)}">
+                    <a th:each="tag : ${video.tagList}" th:href="@{/(q=${tag})}" th:text="'#' + ${tag}">#标签</a>
+                </div>
+                <div class="sound-line">
+                    <span class="sound-icon"><svg class="icon"><use href="#i-music"/></svg></span>
+                    <div class="sound-track"><span th:text="'原声 · ' + ${video.author}">原声 · 作者</span></div>
+                </div>
             </div>
             <div class="video-actions">
-                <form class="video-like" method="post" th:action="@{/videos/{key}/like(key=${video.key})}"><button type="submit" th:classappend="${video.liked ? ' liked' : ''}"><span th:text="${video.liked ? '♥' : '♡'}">♡</span></button><small th:text="${video.likeCount}">点赞</small></form>
-                <div><span>◯</span><small th:text="${video.comments}">评论</small></div>
-                <div><span>↗</span><small>分享</small></div>
-                <div class="sound-disc">♫</div>
+                <form class="action-form" method="post" th:action="@{/videos/{key}/like(key=${video.key})}">
+                    <button type="submit" class="action-button like-button" th:classappend="${video.liked} ? ' is-liked'"
+                            th:attr="aria-label=${video.liked ? '取消喜欢' : '喜欢这个作品'},aria-pressed=${video.liked}">
+                        <svg class="icon"><use href="#i-heart"/></svg>
+                    </button>
+                    <small th:text="${video.likeLabel}">0</small>
+                </form>
+                <button type="button" class="action-button" data-open-comments th:attr="data-comment-target='comments-' + ${video.key},aria-label='查看评论：' + ${video.caption}">
+                    <svg class="icon"><use href="#i-comment"/></svg>
+                </button>
+                <small th:text="${video.commentCount > 0 ? video.commentCount : '评论'}">评论</small>
+                <button type="button" class="action-button" data-share th:attr="data-share-title=${video.caption},aria-label='分享：' + ${video.caption}">
+                    <svg class="icon"><use href="#i-share"/></svg>
+                </button>
+                <small class="share-label">分享</small>
             </div>
-            <details class="video-comments">
-                <summary>评论 <span th:text="${video.commentCount}">0</span></summary>
-                <div th:each="comment : ${commentsByVideo[video.key]}"><strong th:text="${comment.displayName}">用户</strong><p th:text="${comment.content}">评论内容</p></div>
-                <form th:if="${consumerUid != null}" method="post" th:action="@{/videos/{key}/comments(key=${video.key})}"><input name="content" maxlength="500" placeholder="说点什么..." required><button type="submit">发送</button></form>
-                <p th:if="${consumerUid == null}"><a href="/login">登录后发表评论</a></p>
-            </details>
-            <span class="scene-number" th:text="${video.number}">01</span>
         </article>
 
-        <article class="video-card video-ad-card" th:if="${ad != null}">
-            <div class="ad-scene"><span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span><i></i></div>
-            <div class="sponsored-tag">广告 · 根据近期浏览兴趣推荐</div>
-            <div class="ad-interest">#<span th:text="${ad.matchedTag}">兴趣</span></div>
-            <div class="video-meta ad-meta">
-                <div class="creator-line"><strong th:text="${ad.sponsor}">品牌</strong><span>品牌账号</span></div>
-                <h2 th:text="${ad.title}">广告标题</h2>
-                <p th:text="${ad.description}">广告文案</p>
-                <a class="video-ad-cta" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
-                    <span th:text="${ad.productName}">商品</span><b>查看商品 ↗</b>
-                </a>
-            </div>
-            <div class="video-actions">
-                <div><span>♡</span><small>收藏</small></div>
-                <div><span>↗</span><small>分享</small></div>
-            </div>
-        </article>
-        <article class="video-card empty-ad" th:if="${ad == null}">
-            <div><span>NO LIVE CREATIVE</span><strong>此刻，让画面自己说话。</strong><p>用户登录后，平台会根据账号兴趣返回相关广告。</p></div>
-        </article>
+        <th:block th:each="video, stat : ${videos}" th:if="${stat.index == 0 and ad != null}">
+            <article class="video-card video-ad-card" id="sponsored">
+                <div class="ad-backdrop"><i></i><i></i><i></i></div>
+                <div class="video-topline">
+                    <span class="sponsored-tag">品牌赞助</span>
+                    <span class="ad-interest" th:text="'猜你喜欢 · #' + ${ad.matchedTag}">兴趣</span>
+                </div>
+                <div class="ad-center">
+                    <span class="ad-monogram" th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
+                    <small th:text="${ad.sponsor}">品牌</small>
+                    <h2 th:text="${ad.title}">广告标题</h2>
+                    <p th:text="${ad.description}">广告描述</p>
+                </div>
+                <div class="ad-footer">
+                    <div><small>本期推荐好物</small><strong th:text="${ad.productName}">商品</strong></div>
+                    <a class="video-ad-cta" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
+                        去看看吧 <svg class="icon"><use href="#i-arrow"/></svg>
+                    </a>
+                </div>
+                <span class="ad-disclosure">广告 · 根据你的近期浏览兴趣推荐</span>
+            </article>
+        </th:block>
 
-        <article class="video-card" th:each="video, stat : ${videos}" th:if="${stat.index > 0}" th:classappend="' scene-' + ${stat.count + 1}">
-            <div class="scene-orb"></div><div class="scene-horizon"></div>
-            <div class="video-badge">沉浸播放 · 自动循环</div>
-            <div class="video-play">▶</div>
-            <div class="video-meta">
-                <div class="creator-line"><strong th:text="'@' + ${video.author}">作者</strong><button>+ 关注</button></div>
-                <h2 th:text="${video.caption}">视频标题</h2>
-                <p th:text="${video.tags}">标签</p>
-                <div class="sound-line"><span>♫</span>原声 · <span th:text="${video.author}">作者</span></div>
-            </div>
-            <div class="video-actions">
-                <form class="video-like" method="post" th:action="@{/videos/{key}/like(key=${video.key})}"><button type="submit" th:classappend="${video.liked ? ' liked' : ''}"><span th:text="${video.liked ? '♥' : '♡'}">♡</span></button><small th:text="${video.likeCount}">点赞</small></form>
-                <div><span>◯</span><small th:text="${video.comments}">评论</small></div>
-                <div><span>↗</span><small>分享</small></div>
-                <div class="sound-disc">♫</div>
-            </div>
-            <details class="video-comments">
-                <summary>评论 <span th:text="${video.commentCount}">0</span></summary>
-                <div th:each="comment : ${commentsByVideo[video.key]}"><strong th:text="${comment.displayName}">用户</strong><p th:text="${comment.content}">评论内容</p></div>
-                <form th:if="${consumerUid != null}" method="post" th:action="@{/videos/{key}/comments(key=${video.key})}"><input name="content" maxlength="500" placeholder="说点什么..." required><button type="submit">发送</button></form>
-                <p th:if="${consumerUid == null}"><a href="/login">登录后发表评论</a></p>
-            </details>
-            <span class="scene-number" th:text="${video.number}">02</span>
-        </article>
+        <div class="feed-empty" th:if="${#lists.isEmpty(videos)}">
+            <span class="empty-icon"><svg class="icon"><use href="#i-film"/></svg></span>
+            <small>NOTHING HERE YET</small>
+            <h2>没有找到“<span th:text="${q}">关键词</span>”相关的片刻</h2>
+            <p>换一个关键词试试，或者从这些正在被记录的瞬间开始。</p>
+            <div class="empty-tags"><a th:each="tag : ${trendingTags}" th:href="@{/(q=${tag.label})}" th:text="'#' + ${tag.label}">#日落</a></div>
+            <a class="empty-back" href="/">回到推荐</a>
+        </div>
     </section>
-    <aside class="video-context">
-        <div class="context-card">
-            <span class="context-label">CONSUMER ACCOUNT</span>
-            <div th:if="${consumerUid != null}">
-                <h3 th:text="${consumerName}">用户</h3>
-                <p>账号 UID <code th:text="${consumerUid}">USR-...</code></p>
-                <p th:text="'手机号：' + ${consumerPhone}">手机号</p>
-            </div>
-            <div th:if="${consumerUid == null}" class="login-prompt">
-                <h3>登录片刻映像</h3>
-                <p>使用手机号和密码登录，平台将识别账号并匹配更相关的内容。</p>
-                <a href="/login">用户登录 →</a>
-            </div>
-        </div>
-        <div class="context-card">
-            <span class="context-label">NOW TRENDING</span>
-            <a># 在风里等一场日落 <small>24.8w</small></a>
-            <a># 城市雨后的电影感 <small>18.2w</small></a>
-            <a># 今日份慢生活 <small>9.6w</small></a>
-            <a># 跑进秋天 <small>7.1w</small></a>
-        </div>
-        <div class="context-card data-note"><span class="context-label">MEDIA DATABASE</span><strong>video.db</strong><small>独立事件回执与收入台账</small></div>
+
+    <aside class="video-context" id="discover" aria-label="发现更多">
+        <section class="discovery-card">
+            <header><div><small>TRENDING NOW</small><strong>此刻热播</strong></div><span class="live-dot">实时</span></header>
+            <a class="trend-row" th:each="tag, stat : ${trendingTags}" th:href="@{/(q=${tag.label})}">
+                <b th:text="${#numbers.formatInteger(stat.count,2)}">01</b>
+                <div><strong th:text="'#' + ${tag.label}">#日落</strong><small th:text="${tag.heat}">热度</small></div>
+                <svg class="icon"><use href="#i-arrow"/></svg>
+            </a>
+        </section>
+        <section class="discovery-card creators-card">
+            <header><div><small>CREATORS</small><strong>值得关注的创作者</strong></div></header>
+            <a class="featured-creator" th:each="creator : ${featuredCreators}" th:href="@{/(q=${creator.name})}">
+                <span class="creator-avatar" th:classappend="${' avatar-' + creator.scene}" th:text="${creator.initial}">山</span>
+                <div><strong th:text="${creator.name}">创作者</strong><small th:text="${creator.bio}">简介</small></div>
+            </a>
+        </section>
+        <section class="editor-note">
+            <small>EDITOR'S NOTE · 放映手记</small>
+            <p>“慢一点，才看得见风的方向。”</p>
+            <span>片刻映像 · 每日更新</span>
+        </section>
+        <p class="keyboard-hint"><kbd>Space</kbd> 暂停 / 继续 <span></span> <kbd>↑</kbd><kbd>↓</kbd> 切换片刻</p>
     </aside>
 </main>
+
+<th:block th:each="video : ${videos}">
+    <dialog class="comments-dialog" th:id="'comments-' + ${video.key}">
+        <div class="comments-panel">
+            <header class="panel-header">
+                <div><small>DISCUSSION</small><h3>评论 <span th:text="${video.commentCount}">0</span></h3></div>
+                <button type="button" class="panel-close" data-close-dialog aria-label="关闭评论"><svg class="icon"><use href="#i-close"/></svg></button>
+            </header>
+            <div class="comments-list">
+                <div class="comment-empty" th:if="${video.commentCount == 0}">
+                    <span><svg class="icon"><use href="#i-comment"/></svg></span>
+                    <strong>还没有人留言</strong><p>说说这一刻让你想起了什么。</p>
+                </div>
+                <div class="comment-item" th:each="comment : ${commentsByVideo[video.key]}">
+                    <span class="comment-avatar" th:text="${comment.initial}">星</span>
+                    <div><div class="comment-head"><strong th:text="${comment.displayName}">用户</strong><small th:text="${comment.createdAt}">时间</small></div><p th:text="${comment.content}">评论内容</p></div>
+                </div>
+            </div>
+            <div class="comments-compose" th:if="${consumerUid != null}">
+                <span class="comment-avatar self" th:text="${#strings.substring(consumerName,0,1)}">星</span>
+                <form method="post" th:action="@{/videos/{key}/comments(key=${video.key})}">
+                    <textarea name="content" rows="2" maxlength="500" placeholder="说说这一刻…" aria-label="评论内容" required></textarea>
+                    <div><small>友善表达，让交流更愉快</small><button type="submit">发布 <svg class="icon"><use href="#i-send"/></svg></button></div>
+                </form>
+            </div>
+            <div class="comments-guest" th:if="${consumerUid == null}"><span>登录后即可参与讨论</span><a href="/login">去登录</a></div>
+        </div>
+    </dialog>
+</th:block>
+
+<dialog class="upload-dialog" id="upload-dialog" th:classappend="${uploadOpen} ? ' is-requested'">
+    <div class="upload-panel">
+        <header class="panel-header">
+            <div><small>NEW MOMENT</small><h3>发布你的片刻</h3></div>
+            <button type="button" class="panel-close" data-close-dialog aria-label="关闭上传"><svg class="icon"><use href="#i-close"/></svg></button>
+        </header>
+        <form class="upload-form" method="post" action="/videos/upload" enctype="multipart/form-data">
+            <p class="form-error" th:if="${uploadError}" role="alert"><span>!</span><span th:text="${uploadError}">错误</span></p>
+            <label class="file-picker" for="video-file">
+                <input id="video-file" type="file" name="file" accept="video/mp4,video/webm,video/ogg" required>
+                <span class="picker-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+                <strong class="picker-title">拖入或点击选择视频</strong>
+                <small class="picker-meta">支持 MP4 / WebM / OGG · 最大 80 MB</small>
+            </label>
+            <label class="field-label">作品标题
+                <input type="text" name="caption" maxlength="80" required th:value="${draftCaption}" placeholder="这一刻，值得被记住的是什么？" autocomplete="off">
+            </label>
+            <label class="field-label">话题标签 <small>选填，用空格分隔，最多 5 个</small>
+                <input type="text" name="tags" maxlength="80" th:value="${draftTags}" placeholder="例如：旅行 日落 治愈" autocomplete="off">
+            </label>
+            <div class="upload-actions">
+                <button type="button" class="button-ghost" data-close-dialog>再想想</button>
+                <button type="submit" class="button-primary"><svg class="icon"><use href="#i-upload"/></svg>发布作品</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<div class="toast" th:if="${published}" role="status"><span class="toast-check">✓</span><div><strong>作品已发布</strong><small>它正在你的推荐流里播放。</small></div></div>
+<div class="toast share-toast" id="share-toast" role="status" hidden><span class="toast-check">✓</span><div><strong>链接已复制</strong><small>把这一刻分享给朋友吧。</small></div></div>
+
 <script th:if="${ad != null}" th:inline="javascript">
-window.addEventListener('load', function () {
-  setTimeout(function () {
-    fetch('/api/impression', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0})
-    }).catch(function () {});
-  }, 1200);
-});
+(function () {
+    var payload = {serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0};
+    var reported = false;
+    function report() {
+        if (reported) return;
+        reported = true;
+        fetch('/api/impression', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)}).catch(function () {});
+    }
+    window.addEventListener('load', function () {
+        var ad = document.getElementById('sponsored');
+        if (!ad) return;
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.45) { report(); observer.disconnect(); }
+                });
+            }, {threshold: [0.45]});
+            observer.observe(ad);
+        } else { setTimeout(report, 1000); }
+    });
+})();
+</script>
+<script th:inline="javascript">
+(function () {
+    var initialComments = /*[[${openComments}]]*/ null;
+    var shouldOpenUpload = /*[[${uploadOpen}]]*/ false;
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-video-key]'));
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function syncMedia(card, play) {
+        var video = card.querySelector('video');
+        card.classList.toggle('is-paused', !play);
+        card.classList.toggle('is-playing', play);
+        if (video) {
+            if (play) { var attempt = video.play(); if (attempt && attempt.catch) attempt.catch(function () {}); }
+            else { video.pause(); }
+        }
+    }
+
+    function activate(card, shouldPlay) {
+        cards.forEach(function (other) { syncMedia(other, other === card && shouldPlay && !reduceMotion); });
+    }
+
+    cards.forEach(function (card) {
+        var toggle = card.querySelector('.play-toggle');
+        if (toggle) toggle.addEventListener('click', function () { syncMedia(card, !card.classList.contains('is-playing')); });
+        card.addEventListener('dblclick', function (event) {
+            if (event.target.closest('a,button,form')) return;
+            syncMedia(card, !card.classList.contains('is-playing'));
+        });
+    });
+
+    if ('IntersectionObserver' in window && !reduceMotion) {
+        var playerObserver = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.6) activate(entry.target, true);
+                else if (!entry.isIntersecting || entry.intersectionRatio < 0.25) syncMedia(entry.target, false);
+            });
+        }, {threshold: [0.25, 0.6]});
+        cards.forEach(function (card) { playerObserver.observe(card); });
+    } else {
+        cards.forEach(function (card) { syncMedia(card, false); });
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.target.matches('input,textarea,select') || document.querySelector('dialog[open]')) return;
+        if (event.code === 'Space') {
+            var active = cards.find(function (card) { return card.classList.contains('is-playing'); });
+            if (active) { event.preventDefault(); syncMedia(active, false); }
+        }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            var current = cards.find(function (card) { var rect = card.getBoundingClientRect(); return rect.top >= -40 && rect.top < window.innerHeight * 0.6; });
+            if (!current) return;
+            var index = cards.indexOf(current) + (event.key === 'ArrowDown' ? 1 : -1);
+            if (cards[index]) { event.preventDefault(); cards[index].scrollIntoView({behavior: 'smooth', block: 'center'}); }
+        }
+    });
+
+    function openComments(id) {
+        var dialog = document.getElementById(id);
+        if (!dialog) return;
+        document.querySelectorAll('dialog[open]').forEach(function (item) { if (item !== dialog) item.close(); });
+        if (!dialog.open) dialog.showModal();
+        var active = cards.find(function (card) { return card.querySelector('[data-comment-target="' + id + '"]'); });
+        if (active) syncMedia(active, false);
+        var input = dialog.querySelector('textarea');
+        if (input) setTimeout(function () { input.focus({preventScroll: true}); }, 60);
+    }
+
+    document.querySelectorAll('[data-open-comments]').forEach(function (button) {
+        button.addEventListener('click', function () { openComments(button.getAttribute('data-comment-target')); });
+    });
+    document.querySelectorAll('dialog').forEach(function (dialog) {
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) dialog.close();
+            if (dialog.id === 'upload-dialog' && event.target.closest('[data-close-dialog]')) dialog.close();
+        });
+        dialog.addEventListener('close', function () {
+            if (!dialog.classList.contains('comments-dialog') || reduceMotion) return;
+            var visible = cards.find(function (card) {
+                var rect = card.getBoundingClientRect();
+                return rect.top < window.innerHeight * 0.45 && rect.bottom > window.innerHeight * 0.55;
+            });
+            if (visible) syncMedia(visible, true);
+        });
+        dialog.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                dialog.close();
+                if (dialog.id === 'upload-dialog' && location.search.indexOf('upload') >= 0) history.replaceState(null, '', '/');
+            });
+        });
+    });
+
+    var uploadDialog = document.getElementById('upload-dialog');
+    document.querySelectorAll('[data-open-upload]').forEach(function (button) {
+        button.addEventListener('click', function () { if (uploadDialog) uploadDialog.showModal(); });
+    });
+    var fileInput = document.getElementById('video-file');
+    if (fileInput) {
+        var picker = fileInput.closest('.file-picker');
+        var pickerTitle = picker.querySelector('.picker-title');
+        var pickerMeta = picker.querySelector('.picker-meta');
+        fileInput.addEventListener('change', function () {
+            var file = fileInput.files && fileInput.files[0];
+            picker.classList.toggle('has-file', !!file);
+            if (!file) { pickerTitle.textContent = '拖入或点击选择视频'; pickerMeta.textContent = '支持 MP4 / WebM / OGG · 最大 80 MB'; return; }
+            pickerTitle.textContent = file.name;
+            pickerMeta.textContent = (file.size / 1024 / 1024).toFixed(1) + ' MB · 点击可重新选择';
+        });
+        ['dragenter', 'dragover'].forEach(function (name) {
+            picker.addEventListener(name, function (event) { event.preventDefault(); picker.classList.add('is-dragging'); });
+        });
+        ['dragleave', 'drop'].forEach(function (name) {
+            picker.addEventListener(name, function (event) { event.preventDefault(); picker.classList.remove('is-dragging'); });
+        });
+        picker.addEventListener('drop', function (event) {
+            if (event.dataTransfer && event.dataTransfer.files.length) {
+                fileInput.files = event.dataTransfer.files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+
+    var searchToggle = document.querySelector('[data-toggle-search]');
+    if (searchToggle) searchToggle.addEventListener('click', function () {
+        document.body.classList.toggle('search-open');
+        var input = document.querySelector('.mobile-search-drawer input');
+        if (document.body.classList.contains('search-open')) setTimeout(function () { input.focus(); }, 50);
+    });
+
+    var shareToast = document.getElementById('share-toast');
+    var toastTimer;
+    document.querySelectorAll('[data-share]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            var url = location.origin + '/#video-' + button.closest('[data-video-key]').dataset.videoKey;
+            var title = button.dataset.shareTitle || '片刻映像';
+            try {
+                if (navigator.share && window.matchMedia('(max-width: 760px)').matches) { await navigator.share({title: title, text: '在片刻映像发现这一刻', url: url}); return; }
+                await navigator.clipboard.writeText(url);
+            } catch (error) {
+                var input = document.createElement('textarea');
+                input.value = url; document.body.appendChild(input); input.select();
+                try { document.execCommand('copy'); } catch (ignored) {}
+                input.remove();
+            }
+            shareToast.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { shareToast.hidden = true; }, 2600);
+        });
+    });
+
+    if (initialComments) setTimeout(function () { openComments('comments-' + initialComments); }, 120);
+    if (shouldOpenUpload && uploadDialog) setTimeout(function () { uploadDialog.showModal(); }, 160);
+    if (reduceMotion) document.documentElement.classList.add('reduce-motion');
+})();
 </script>
 </body>
 </html>

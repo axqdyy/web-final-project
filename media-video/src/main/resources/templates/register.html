@@ -1,1 +1,37 @@
-<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用户登录 · 片刻映像</title><style>body{margin:0;background:#0f1115;color:#f5f6f7;font-family:"Microsoft YaHei UI",sans-serif}.page{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}.card{width:min(430px,100%);background:#181b21;border:1px solid #30343d;border-radius:24px;padding:35px;box-shadow:0 30px 70px #0008}.brand{display:flex;justify-content:space-between;color:inherit;text-decoration:none}.brand b{font:25px "Songti SC",serif}.brand span{font-size:9px;color:#838891}.eyebrow{margin-top:40px;color:#d9f25e;font-size:9px;letter-spacing:.18em}h1{font:34px/1.25 "Songti SC",serif;margin:12px 0}.intro{font-size:12px;color:#9297a2;line-height:1.8}.form{display:grid;gap:15px;margin-top:24px}label{display:grid;gap:7px;font-size:10px;color:#9297a2}input{box-sizing:border-box;width:100%;border:1px solid #383d48;border-radius:12px;background:#11141a;color:#fff;padding:13px;font:13px inherit;outline:0}input:focus{border-color:#d9f25e}button{border:0;border-radius:999px;background:#d9f25e;color:#172017;padding:13px;cursor:pointer;font-weight:800}.demo{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}.demo button{padding:7px 10px;font-size:10px;background:#252a32;color:#d6dae1}.error{color:#ff8c99;font-size:11px}</style></head><body><main class="page"><article class="card"><a class="brand" href="/"><b>片刻映像</b><span>MOMENT VIDEO</span></a><span class="eyebrow">USER LOGIN</span><h1>注册后，<br>刷到更懂你的画面。</h1><p class="intro">填写昵称、手机号和密码，注册后会回到当前媒体站。</p><form class="form" method="post" action="/register"><label>昵称<input name="displayName" th:value="${displayName}" placeholder="给自己起个昵称" required></label><label>手机号<input name="phone" th:value="${phone}" placeholder="例如 13800000001" required></label><label>密码<input name="password" type="password" placeholder="请输入密码" required></label><p class="error" th:if="${error}" th:text="${error}">注册失败，请检查手机号是否已注册</p><button type="submit">注册并登录</button></form><p><a href="/login" style="color:inherit;font-size:11px">已有账号？直接登录</a></p></article></main><script>function fill(p){document.querySelector('[name=phone]').value=p;document.querySelector('[name=password]').value='demo123';}</script></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0d10">
+    <title>注册 · 片刻映像</title>
+    <link rel="stylesheet" href="/css/video.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<main class="auth-shell">
+    <section class="auth-visual">
+        <img src="/images/video-rain.svg" alt="">
+        <a class="auth-brand" href="/"><span>片</span><div><strong>片刻映像</strong><small>MOMENT VIDEO</small></div></a>
+        <div class="auth-quote"><small>JOIN THE MOMENT</small><h2>每个人，<br>都有自己的片刻。</h2><p>注册后，你可以发布原创影像，也可以把喜欢的瞬间讲给同频的人听。</p></div>
+    </section>
+    <section class="auth-side">
+        <div class="auth-card">
+            <span class="auth-eyebrow">CREATE AN ACCOUNT</span>
+            <h1>加入片刻映像</h1>
+            <p class="auth-lead">填写昵称、手机号和密码即可完成注册。这个账号也会被生态内的其他站点识别。</p>
+            <form class="auth-form" method="post" action="/register">
+                <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
+                <label class="auth-field">昵称<input name="displayName" th:value="${displayName}" maxlength="20" autocomplete="nickname" placeholder="想让大家怎么称呼你？" required></label>
+                <label class="auth-field">手机号<input name="phone" th:value="${phone}" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入手机号" required></label>
+                <label class="auth-field">密码<input name="password" type="password" minlength="6" autocomplete="new-password" placeholder="至少 6 位字符" required></label>
+                <p class="auth-error" th:if="${error}" role="alert" th:text="${error}">注册失败</p>
+                <button class="auth-submit" type="submit">完成注册，进入映像</button>
+            </form>
+            <p class="auth-switch">已经有账号了？<a th:href="@{/login(next=${next})}">直接登录</a></p>
+            <a class="auth-back" href="/">返回片刻映像</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

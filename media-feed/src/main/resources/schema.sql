@@ -31,3 +31,22 @@ CREATE TABLE IF NOT EXISTS feed_likes (
     created_at TEXT NOT NULL,
     PRIMARY KEY (post_key, user_uid)
 );
+
+CREATE TABLE IF NOT EXISTS feed_post_meta (
+    post_id INTEGER PRIMARY KEY,
+    topic TEXT NOT NULL,
+    stored_name TEXT,
+    content_type TEXT,
+    size_bytes INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS feed_comments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    post_key TEXT NOT NULL,
+    user_uid TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_feed_comments_post ON feed_comments(post_key,id);

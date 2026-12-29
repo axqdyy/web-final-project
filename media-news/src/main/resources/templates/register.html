@@ -1,1 +1,37 @@
-<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用户登录 · 今日透镜</title><style>body{margin:0;background:#f5f2e9;color:#16181b;font-family:"Microsoft YaHei UI",sans-serif}.wrap{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}.left{padding:55px clamp(28px,7vw,110px);display:flex;flex-direction:column}.brand{font:26px Georgia,"Songti SC",serif;color:inherit;text-decoration:none}.copy{margin:auto 0;max-width:460px}.kicker{color:#bd3d31;font-size:10px;letter-spacing:.2em}.copy h1{font:52px/1.1 "Songti SC",serif;margin:15px 0}.copy p{color:#72767b;line-height:1.8}.form{display:grid;gap:16px;margin-top:28px}label{display:grid;gap:7px;font-size:11px;color:#666}input{padding:13px;border:1px solid #bbb;background:#fff;font:13px inherit}button{border:0;border-radius:999px;background:#16181b;color:white;padding:13px;cursor:pointer}.demo{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.demo button{font-size:10px;padding:7px 10px;background:#e6e1d6;color:#333}.error{color:#b22}.right{margin:18px;background:linear-gradient(145deg,#839c91,#263530);display:grid;place-items:center;color:white;font:40px "Songti SC",serif;border-radius:28px}@media(max-width:750px){.wrap{grid-template-columns:1fr}.right{display:none}}</style></head><body><div class="wrap"><section class="left"><a class="brand" href="/">今日透镜</a><div class="copy"><span class="kicker">USER LOGIN</span><h1>注册后，<br>看见更懂你的内容。</h1><p>填写昵称、手机号和密码，平台会创建一个生态通用账号。</p><form class="form" method="post" action="/register"><label>昵称<input name="displayName" th:value="${displayName}" placeholder="给自己起个昵称" required></label><label>手机号<input name="phone" th:value="${phone}" placeholder="例如 13800000001" required></label><label>密码<input name="password" type="password" placeholder="请输入密码" required></label><p class="error" th:if="${error}" th:text="${error}">注册失败，请检查手机号是否已注册</p><button type="submit">注册并登录</button></form><p><a href="/login" style="color:inherit;font-size:11px">已有账号？直接登录</a></p></div></section><aside class="right">今日透镜</aside></div><script>function fill(p){document.querySelector('[name=phone]').value=p;document.querySelector('[name=password]').value='demo123';}</script></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f0e6">
+    <title>注册 · 今日透镜</title>
+    <link rel="stylesheet" href="/css/news.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+<main class="news-auth">
+    <section class="news-auth-art">
+        <img src="/images/news-coffee.svg" alt="">
+        <a class="news-brand" href="/"><span class="lens-mark"><i></i></span><span><strong>今日透镜</strong><small>LENS TODAY</small></span></a>
+        <div class="news-auth-quote"><small>NEW READERS WELCOME</small><h2>好故事，<br>值得慢慢读。</h2><p>成为今日透镜的读者，把值得留下的观点与感受收藏在这里。</p></div>
+    </section>
+    <section class="news-auth-panel">
+        <div class="news-auth-box">
+            <div class="kicker"><span></span><span>JOIN LENS TODAY</span></div>
+            <h1>成为我们的读者</h1>
+            <p class="news-auth-lead">填写昵称、手机号和密码，创建你的通用读者账号。注册后会自动回到今日透镜。</p>
+            <form class="news-auth-form" method="post" action="/register">
+                <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
+                <label class="news-auth-field">昵称<input name="displayName" th:value="${displayName}" maxlength="20" autocomplete="nickname" placeholder="在评论区如何称呼你？" required></label>
+                <label class="news-auth-field">手机号<input name="phone" th:value="${phone}" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入手机号" required></label>
+                <label class="news-auth-field">密码<input name="password" type="password" minlength="6" autocomplete="new-password" placeholder="至少 6 位字符" required></label>
+                <p class="news-auth-error" th:if="${error}" role="alert" th:text="${error}">注册失败</p>
+                <button class="news-auth-submit" type="submit">注册并开始阅读</button>
+            </form>
+            <p class="news-auth-switch">已经注册过？<a th:href="@{/login(next=${next})}">直接登录</a></p>
+            <a class="news-auth-back" href="/">回到今日透镜</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

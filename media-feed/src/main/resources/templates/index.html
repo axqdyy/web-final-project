@@ -3,121 +3,364 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f2f4ef">
     <title>微风广场 · 分享此刻</title>
     <link rel="stylesheet" href="/css/feed.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
-<body>
+<body class="feed-body">
+<svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.4 5.7a5 5 0 0 0-7.1 0L12 7l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.2a5 5 0 0 0 0-7.1Z"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5.2l-1.7 2v-9.5a7.5 7.5 0 0 1 7.5-7.5h1.5a7.5 7.5 0 0 1 7.5 7.5Z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.5-4.5L12 16l3-3 5 5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9.5 4 7 20M17 4l-2.5 16M4.5 9h16M3.5 15h16"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9L18 7M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3Z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14Z"/><path d="M5 19 15 9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.4-1L20 12M4 12l2.5 5a7 7 0 0 0 11.4-1"/></symbol>
+</svg>
+
 <header class="feed-header">
-    <a class="feed-logo" href="/"><i>微</i><span><strong>微风广场</strong><small>BREEZE SQUARE</small></span></a>
-    <nav><a class="active" href="/">推荐</a><a href="#">关注</a><a href="#">热榜</a><a href="#">同城</a></nav>
-    <form class="feed-search"><input placeholder="搜索此刻的灵感"><button>⌕</button></form>
-    <a class="operator-link" href="/operator">媒体运营</a>
-    <a class="header-login" th:if="${consumerUid == null}" href="/login">用户登录</a>
-    <a class="header-register" th:if="${consumerUid == null}" href="/register">注册</a>
-    <form class="header-account" th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form>
-    <div class="mini-avatar" th:text="${consumerName == null ? '许' : #strings.substring(consumerName,0,1)}">许</div>
+    <a class="feed-logo" href="/" aria-label="微风广场首页"><i>微</i><span><strong>微风广场</strong><small>BREEZE SQUARE</small></span></a>
+    <nav aria-label="主导航">
+        <a href="/" th:classappend="${!browseMode} ? ' active'">广场</a>
+        <a href="/?sort=hot" th:classappend="${!mineView and activeSort == 'hot'} ? ' active'">热门</a>
+        <a href="/?view=mine" th:classappend="${mineView} ? ' active'">我的动态</a>
+    </nav>
+    <form class="feed-search" method="get" action="/" role="search">
+        <svg class="icon"><use href="#i-search"/></svg>
+        <input name="q" th:value="${q}" placeholder="搜索动态、话题或朋友" aria-label="搜索动态" autocomplete="off">
+        <span class="search-key">Enter</span>
+    </form>
+    <a class="operator-link" href="/operator">运营台</a>
+    <th:block th:if="${consumerUid == null}">
+        <a class="header-register" href="/register">注册</a>
+        <a class="header-login" href="/login">登录</a>
+    </th:block>
+    <th:block th:if="${consumerUid != null}">
+        <div class="user-chip" title="当前账号"><span class="mini-avatar" th:text="${#strings.substring(consumerName,0,1)}">星</span><span class="user-name" th:text="${consumerName}">星辰</span></div>
+        <form class="header-account" method="post" action="/logout"><button type="submit" aria-label="退出登录" title="退出登录"><svg class="icon"><use href="#i-logout"/></svg><span>退出</span></button></form>
+    </th:block>
+    <button class="mobile-search-toggle" type="button" data-toggle-search aria-label="搜索动态"><svg class="icon"><use href="#i-search"/></svg></button>
 </header>
+<form class="mobile-search-drawer" method="get" action="/" role="search">
+    <input name="q" th:value="${q}" placeholder="搜索动态、话题或朋友" aria-label="搜索动态" autocomplete="off">
+    <button type="submit">搜索</button>
+</form>
+
 <main class="feed-shell">
     <aside class="feed-side">
-        <div class="profile-card">
-            <div class="profile-cover"><span>✦</span></div>
-            <div class="large-avatar">许</div>
-            <strong>许可</strong><small>@xuke · 记录生活的小切片</small>
-            <div class="follow-stats"><span><b>126</b>关注</span><span><b>2,408</b>粉丝</span><span><b>631</b>动态</span></div>
-            <a href="https://shop.axqdyy.tech">去星河优选逛逛 →</a>
-        </div>
-        <div class="side-topics">
-            <span>正在发生</span>
-            <a href="#"><b># 周末去哪儿</b><small>2.8 万人讨论</small></a>
-            <a href="#"><b># 我的城市角落</b><small>1.4 万人讨论</small></a>
-            <a href="#"><b># 今天也要好好吃饭</b><small>9,862 人讨论</small></a>
-        </div>
+        <th:block th:if="${consumerUid != null}">
+            <div class="profile-card">
+                <div class="profile-cover"><span class="cover-sun"></span><i></i><i></i><i></i><b>✦</b></div>
+                <div class="large-avatar" th:text="${#strings.substring(consumerName,0,1)}">星</div>
+                <strong th:text="${consumerName}">星辰</strong>
+                <small>微风居民 · 记录生活的细小切片</small>
+                <div class="follow-stats">
+                    <a href="/?view=mine"><b th:text="${myPostCount}">0</b><span>动态</span></a>
+                    <span><b th:text="${receivedLikes}">0</b><span>获赞</span></span>
+                    <span><b th:text="${myLikeCount}">0</b><span>喜欢</span></span>
+                </div>
+                <a class="profile-link" href="/?view=mine"><span>查看我的动态</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+        </th:block>
+        <th:block th:if="${consumerUid == null}">
+            <div class="profile-card guest-profile">
+                <div class="profile-cover"><span class="cover-sun"></span><i></i><i></i><i></i><b>微</b></div>
+                <div class="large-avatar">风</div>
+                <strong>风从这里经过</strong>
+                <small>微风广场 · 城市生活分享社区</small>
+                <p class="guest-bio">一句话、一张图、一个刚发生的小念头，都值得被轻轻接住。</p>
+                <div class="guest-numbers"><span><b th:text="${communityPosts}">4</b>条此刻正在广场上发生</span></div>
+                <a class="profile-link" href="#feed-list"><span>开始逛逛</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+        </th:block>
+
+        <section class="side-topics" id="topics">
+            <header><div><small>DISCOVER</small><strong>正在发生</strong></div><svg class="icon"><use href="#i-hash"/></svg></header>
+            <a th:each="item : ${topicStats}" th:href="@{/(topic=${item.name})}" th:classappend="${activeTopic == item.name} ? ' active'">
+                <span class="topic-dot"></span><div><b th:text="'# ' + ${item.name}"># 城市日常</b><small th:text="${item.count} + ' 条动态'">1 条动态</small></div><svg class="icon"><use href="#i-arrow"/></svg>
+            </a>
+        </section>
         <div class="ecosystem-mini">
-            <span>ECOSYSTEM</span>
-            <a href="https://news.axqdyy.tech">今日透镜</a>
-            <a href="https://video.axqdyy.tech">片刻映像</a>
-            <a href="https://ad.axqdyy.tech">灯塔广告平台</a>
+            <span>去邻居家逛逛</span>
+            <a href="https://news.axqdyy.tech"><i class="dot red"></i>今日透镜 · 深度报道</a>
+            <a href="https://video.axqdyy.tech"><i class="dot acid"></i>片刻映像 · 沉浸影像</a>
+            <a href="https://shop.axqdyy.tech"><i class="dot sand"></i>星河优选 · 生活好物</a>
         </div>
     </aside>
+
     <section class="feed-column">
-        <form class="composer" th:if="${consumerUid != null}" method="post" action="/posts">
-            <div class="mini-avatar" th:text="${#strings.substring(consumerName,0,1)}">许</div>
-            <input name="content" maxlength="500" placeholder="分享此刻的微风与灵感..." required>
-            <button type="submit">发布</button>
-        </form>
-        <div class="composer" th:if="${consumerUid == null}">
-            <div class="mini-avatar">许</div><span style="flex:1;color:var(--muted);font-size:10px">登录后可以发布动态和点赞</span><a class="composer-login" href="/login">用户登录</a>
-        </div>
-        <div class="feed-toolbar"><div><a class="active" href="#">最新动态</a><a href="#">热门</a></div><span>实时更新</span></div>
-        <div class="feed-posts" id="feed-list">
-            <article class="post-card" id="post-placeholder" th:id="'post-' + ${post.key}" th:each="post, stat : ${posts}" th:if="${stat.index == 0}">
-                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">AL</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><form class="post-delete" th:if="${post.owned}" method="post" th:action="@{/posts/{key}/delete(key=${post.key})}"><button type="submit" title="删除自己的帖子">删除</button></form></div>
-                <p th:text="${post.text}">动态内容</p>
-                <div class="post-visual" th:classappend="${post.large ? ' large' : ''}"><span th:text="${post.visual}">画面</span><i></i></div>
-                <div class="post-actions"><form method="post" class="like-form" th:action="@{/posts/{key}/like(key=${post.key})}"><button type="submit" th:classappend="${post.liked ? ' liked' : ''}" th:text="${post.liked ? '♥ 已赞 ' : '♡ '} + ${post.likeCount}">♡ 0</button></form><span>◯ <b th:text="${post.comments}">评论</b></span><span>↗ 分享</span></div>
-            </article>
-
-            <article class="feed-ad" th:if="${ad != null}">
-                <div class="feed-ad-label"><span>广告</span><small th:text="'兴趣匹配 · #' + ${ad.matchedTag}">兴趣</small></div>
-                <div class="feed-ad-head">
-                    <div class="brand-avatar">✦</div>
-                    <div><strong th:text="${ad.sponsor}">品牌</strong><span th:text="${ad.productName} + ' · 品牌动态'">商品</span></div>
-                    <small>推广</small>
+        <div id="composer">
+            <form class="composer" th:if="${consumerUid != null}" method="post" action="/posts" enctype="multipart/form-data">
+                <span class="mini-avatar composer-avatar" th:text="${#strings.substring(consumerName,0,1)}">星</span>
+                <div class="composer-main">
+                    <label class="sr-only" for="composer-text">动态内容</label>
+                    <textarea id="composer-text" name="content" rows="2" maxlength="500" th:text="${draftContent}" placeholder="分享此刻的微风与灵感…" required></textarea>
+                    <p class="composer-error" th:if="${publishError}" role="alert"><svg class="icon"><use href="#i-refresh"/></svg><span th:text="${publishError}">发布失败</span></p>
+                    <div class="composer-tools">
+                        <label class="topic-picker"><svg class="icon"><use href="#i-hash"/></svg><select name="topic" aria-label="选择话题">
+                            <option th:each="item : ${topics}" th:value="${item}" th:selected="${draftTopic == null ? item == '灵感随笔' : draftTopic == item}" th:text="'# ' + ${item}">灵感随笔</option>
+                        </select></label>
+                        <label class="image-picker"><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"><svg class="icon"><use href="#i-image"/></svg><span class="image-picker-label">添加图片</span></label>
+                        <span class="composer-hint"><span class="char-count">0</span>/500</span>
+                    </div>
                 </div>
-                <p th:text="${ad.description}">广告内容</p>
-                <a class="feed-ad-visual" th:classappend="${ad.creativeType == 'VIDEO' ? ' video' : ''}"
-                   th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
-                    <span th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
-                    <div><small th:text="${ad.creativeValue}">素材</small><strong th:text="${ad.title}">广告标题</strong></div>
-                    <b>查看详情 ↗</b>
-                </a>
-                <div class="feed-ad-foot"><span>根据你的近期浏览兴趣推荐</span><span>◁  ○  ▷</span></div>
-            </article>
-            <div class="fallback-feed" th:if="${ad == null}">
-                <span>BRAND STORY</span><strong>让内容保持呼吸感</strong><p>登录后，平台会根据账号兴趣返回相关广告。</p>
+                <button class="publish-button" type="submit">发布 <svg class="icon"><use href="#i-send"/></svg></button>
+            </form>
+            <div class="composer composer-guest" th:if="${consumerUid == null}">
+                <span class="mini-avatar composer-avatar"><svg class="icon"><use href="#i-leaf"/></svg></span>
+                <div class="composer-main"><strong>此刻，你看见了什么？</strong><small>登录后即可发布动态、点赞和参与讨论。</small></div>
+                <a class="composer-login" href="/login?next=/?compose=1">登录发布</a>
             </div>
+        </div>
 
-            <article class="post-card" th:id="'post-' + ${post.key}" th:each="post, stat : ${posts}" th:if="${stat.index > 0}">
-                <div class="post-head"><div class="post-avatar" th:text="${post.initials}">NW</div><div><strong th:text="${post.author}">作者</strong><span th:text="${post.time} + ' · ' + ${post.topic}">时间</span></div><form class="post-delete" th:if="${post.owned}" method="post" th:action="@{/posts/{key}/delete(key=${post.key})}"><button type="submit" title="删除自己的帖子">删除</button></form></div>
-                <p th:text="${post.text}">动态内容</p>
-                <div class="post-visual" th:classappend="${post.large ? ' large' : ''}"><span th:text="${post.visual}">画面</span><i></i></div>
-                <div class="post-actions"><form method="post" class="like-form" th:action="@{/posts/{key}/like(key=${post.key})}"><button type="submit" th:classappend="${post.liked ? ' liked' : ''}" th:text="${post.liked ? '♥ 已赞 ' : '♡ '} + ${post.likeCount}">♡ 0</button></form><span>◯ <b th:text="${post.comments}">评论</b></span><span>↗ 分享</span></div>
-            </article>
+        <div class="feed-toolbar">
+            <div>
+                <a th:href="@{/(sort='latest',q=${q},topic=${activeTopic})}" th:classappend="${activeSort == 'latest'} ? ' active'">最新动态</a>
+                <a th:href="@{/(sort='hot',q=${q},topic=${activeTopic})}" th:classappend="${activeSort == 'hot'} ? ' active'">热门</a>
+            </div>
+            <span class="live-label"><i></i>此刻正在发生</span>
+        </div>
+
+        <div class="feed-filter-note" th:if="${browseMode}">
+            <div>
+                <small>DISCOVERING</small>
+                <strong th:if="${mineView}">我的动态</strong>
+                <strong th:if="${!mineView and !q.isBlank()}">关于“<span th:text="${q}">关键词</span>”的动态</strong>
+                <strong th:if="${!mineView and q.isBlank() and !activeTopic.isBlank()}" th:text="'# ' + ${activeTopic}"># 话题</strong>
+                <strong th:if="${!mineView and q.isBlank() and activeTopic.isBlank()}">广场热门</strong>
+                <span th:text="'共找到 ' + ${resultCount} + ' 条'">共找到 4 条</span>
+            </div>
+            <a href="/">清除筛选 <svg class="icon"><use href="#i-close"/></svg></a>
+        </div>
+
+        <div class="feed-posts" id="feed-list">
+            <th:block th:each="post, stat : ${posts}">
+                <article class="post-card" th:id="'post-' + ${post.key}" th:classappend="${post.userPost} ? ' user-post'">
+                    <header class="post-head">
+                        <div class="post-avatar" th:classappend="' ' + ${post.tone}" th:text="${post.initials}">AL</div>
+                        <div class="post-author"><strong th:text="${post.author}">作者</strong><span><span th:text="${post.time}">刚刚</span><i>·</i><a th:href="@{/(topic=${post.topic})}" th:text="'# ' + ${post.topic}">话题</a></span></div>
+                        <form class="post-delete" th:if="${post.owned}" method="post" th:action="@{/posts/{key}/delete(key=${post.key})}" onsubmit="return confirm('确定要删除这条动态吗？')"><button type="submit" title="删除自己的帖子"><svg class="icon"><use href="#i-trash"/></svg><span>删除</span></button></form>
+                    </header>
+                    <p class="post-text" th:text="${post.text}">动态内容</p>
+                    <div class="post-visual" th:if="${post.imageUrl != null}" th:classappend="${post.large} ? ' large'">
+                        <img th:src="${post.imageUrl}" th:alt="${post.userPost} ? '用户上传的图片' : '动态配图'">
+                        <span class="visual-tag" th:if="${!post.userPost}" th:text="${post.topic}">城市日常</span>
+                    </div>
+                    <div class="post-actions">
+                        <form class="like-form" method="post" th:action="@{/posts/{key}/like(key=${post.key})}">
+                            <button type="submit" th:classappend="${post.liked} ? ' liked'" th:attr="aria-label=${post.liked ? '取消喜欢' : '喜欢这条动态'},aria-pressed=${post.liked}"><svg class="icon"><use href="#i-heart"/></svg><span th:text="${post.likeLabel}">0</span></button>
+                        </form>
+                        <button type="button" class="action-link" data-open-comments th:attr="data-comment-target='comments-' + ${post.key}"><svg class="icon"><use href="#i-comment"/></svg><span th:text="${post.commentCount > 0 ? post.commentCount : '评论'}">评论</span></button>
+                        <button type="button" class="action-link" data-share th:attr="data-share-author=${post.author}"><svg class="icon"><use href="#i-share"/></svg><span>分享</span></button>
+                    </div>
+                </article>
+
+                <th:block th:if="${stat.index == 0 and ad != null}">
+                    <article class="feed-ad" id="sponsored">
+                        <div class="feed-ad-label"><span><i></i>BRAND MOMENT</span><small>品牌动态</small></div>
+                        <div class="feed-ad-head">
+                            <div class="brand-avatar">✦</div>
+                            <div><strong th:text="${ad.sponsor}">品牌</strong><span th:text="${ad.productName} + ' · 品牌官方账号'">商品</span></div>
+                            <small class="ad-badge">赞助</small>
+                        </div>
+                        <p class="feed-ad-copy" th:text="${ad.description}">广告内容</p>
+                        <a class="feed-ad-visual" th:classappend="${ad.creativeType == 'VIDEO'} ? ' video'" th:href="@{/ad/click(token=${ad.serveToken},adId=${ad.adId},campaignId=${ad.campaignId})}">
+                            <span class="ad-visual-orbit one"></span><span class="ad-visual-orbit two"></span>
+                            <span class="ad-visual-mark" th:text="${ad.creativeType == 'VIDEO' ? '▶' : '✦'}">✦</span>
+                            <div class="ad-visual-copy"><small th:text="${ad.creativeValue}">素材</small><strong th:text="${ad.title}">广告标题</strong></div>
+                            <b>查看详情 <svg class="icon"><use href="#i-arrow-up"/></svg></b>
+                        </a>
+                        <div class="feed-ad-foot"><span><svg class="icon"><use href="#i-leaf"/></svg>根据你的近期浏览兴趣推荐</span><small th:text="'#' + ${ad.matchedTag}">#兴趣</small></div>
+                    </article>
+                </th:block>
+            </th:block>
+
+            <div class="feed-empty" th:if="${#lists.isEmpty(posts)}">
+                <span class="empty-art"><i></i><svg class="icon"><use href="#i-leaf"/></svg></span>
+                <small>NOTHING HERE YET</small>
+                <h2 th:if="${mineView}">还没有发布过动态</h2>
+                <h2 th:if="${!mineView and !q.isBlank()}">没有找到关于“<span th:text="${q}">关键词</span>”的动态</h2>
+                <h2 th:if="${!mineView and q.isBlank() and !activeTopic.isBlank()}">这个话题下还很安静</h2>
+                <h2 th:if="${!mineView and q.isBlank() and activeTopic.isBlank()}">广场上暂时没有动态</h2>
+                <p th:if="${mineView}">你的第一条动态，可以从今天遇见的一件小事写起。</p>
+                <p th:if="${!mineView}">换个关键词或话题看看，也可以成为第一个分享的人。</p>
+                <div class="empty-actions"><a href="/">回到广场</a><a th:if="${consumerUid != null}" href="#composer">写下此刻</a></div>
+            </div>
         </div>
     </section>
+
     <aside class="feed-right">
-        <div class="signal-card identity-card">
-            <span>CONSUMER ACCOUNT</span>
-            <div th:if="${consumerUid != null}">
-                <strong th:text="${consumerName}">用户</strong>
-                <code th:text="${consumerUid}">USR-...</code>
-                <p th:text="'手机号：' + ${consumerPhone}">手机号</p>
-            </div>
-            <div th:if="${consumerUid == null}" class="login-prompt">
-                <strong>登录微风广场</strong>
-                <p>使用手机号和密码登录后，广告将由平台根据你的兴趣匹配。</p>
-                <a href="/login">用户登录 →</a>
-            </div>
-        </div>
-        <div class="hot-card">
-            <span>广场热搜</span>
-            <a><b>01</b>城市里的秋天</a><a><b>02</b>把周末还给自己</a><a><b>03</b>最近在听的歌</a>
-            <a><b>04</b>镜头里的烟火气</a><a><b>05</b>今日份小确幸</a>
-        </div>
-        <div class="media-note"><span>MEDIA DB</span><strong>feed.db</strong><p>曝光与点击回执保存在本媒体站独立数据库中。</p></div>
+        <section class="today-card">
+            <div class="today-sky"><span class="today-sun"></span><i class="wind w1"></i><i class="wind w2"></i><i class="wind w3"></i></div>
+            <div class="today-copy"><small th:text="${todayLabel}">12月29日 · 星期二</small><strong>今日宜<br>抬头看云</strong><p>把脚步放慢一点，<br>风会告诉你今天的形状。</p><span>BREEZE DAILY · 广场气象</span></div>
+        </section>
+        <section class="hot-card">
+            <header><div><small>IN CONVERSATION</small><strong>广场热议</strong></div><svg class="icon"><use href="#i-hash"/></svg></header>
+            <a th:each="hot, stat : ${hotSearches}" th:href="@{/(q=${hot.keyword})}">
+                <b th:text="'0' + ${stat.count}">01</b><div><strong th:text="${hot.label}">热议</strong><small>看看相关动态</small></div><svg class="icon"><use href="#i-arrow"/></svg>
+            </a>
+        </section>
+        <section class="mood-card">
+            <span class="mood-mark">“</span>
+            <p>分享真实的生活，<br>也温柔回应每一个此刻。</p>
+            <div><span>友善</span><span>真实</span><span>有光</span></div>
+        </section>
     </aside>
 </main>
-<footer><strong>微风广场</strong><span>分享正在发生的此刻</span><div><a href="https://shop.axqdyy.tech">星河优选</a><a href="https://ad.axqdyy.tech">灯塔广告平台</a><a href="https://news.axqdyy.tech">今日透镜</a><a href="https://video.axqdyy.tech">片刻映像</a></div></footer>
+
+<th:block th:each="post : ${posts}">
+    <dialog class="feed-comment-dialog" th:id="'comments-' + ${post.key}">
+        <div class="comment-sheet">
+            <header class="sheet-head">
+                <div><small>RESPOND WITH KINDNESS</small><h3>回应此刻 <span th:text="${post.commentCount}">0</span></h3></div>
+                <button type="button" class="sheet-close" data-close-dialog aria-label="关闭评论"><svg class="icon"><use href="#i-close"/></svg></button>
+            </header>
+            <div class="sheet-context"><span class="mini-dot" th:classappend="' ' + ${post.tone}"></span><p th:text="${post.author} + '：' + ${post.text}">动态内容</p></div>
+            <div class="sheet-comments">
+                <div class="comment-empty" th:if="${post.commentCount == 0}"><span><svg class="icon"><use href="#i-comment"/></svg></span><strong>还没有回应</strong><p>留下第一句温柔的话吧。</p></div>
+                <div class="sheet-comment" th:each="comment : ${commentsByPost[post.key]}">
+                    <span class="sheet-avatar" th:text="${comment.initial}">星</span>
+                    <div><header><strong th:text="${comment.displayName}">用户</strong><small th:text="${comment.createdAt}">时间</small></header><p th:text="${comment.content}">评论</p></div>
+                </div>
+            </div>
+            <form class="sheet-compose" th:if="${consumerUid != null}" method="post" th:action="@{/posts/{key}/comments(key=${post.key})}">
+                <span class="sheet-avatar self" th:text="${#strings.substring(consumerName,0,1)}">星</span>
+                <div><textarea name="content" rows="2" maxlength="500" placeholder="写下你的回应…" aria-label="回应内容" required></textarea><div class="sheet-send"><small>温柔一点，让交流发生</small><button type="submit">送出回应 <svg class="icon"><use href="#i-send"/></svg></button></div></div>
+            </form>
+            <div class="sheet-guest" th:if="${consumerUid == null}"><span>登录后即可回应这条动态</span><a href="/login">去登录</a></div>
+        </div>
+    </dialog>
+</th:block>
+
+<div class="feed-toast" th:if="${published}" role="status"><span class="toast-icon">✓</span><div><strong>动态已发布</strong><small>微风已经把此刻带到广场上。</small></div></div>
+<div class="feed-toast" th:if="${deleted}" role="status"><span class="toast-icon">✓</span><div><strong>动态已删除</strong><small>它已经从广场上轻轻收起。</small></div></div>
+<div class="feed-toast" id="share-toast" role="status" hidden><span class="toast-icon">✓</span><div><strong>链接已复制</strong><small>把这条动态分享给朋友吧。</small></div></div>
+
+<footer>
+    <div class="footer-brand"><strong>微风广场</strong><small>BREEZE SQUARE · 分享正在发生的此刻</small></div>
+    <span class="footer-line"></span>
+    <span class="footer-motto">一阵微风，一句问候，一段真实的生活。</span>
+    <div class="footer-links"><a href="https://shop.axqdyy.tech">星河优选</a><a href="https://ad.axqdyy.tech">灯塔广告平台</a><a href="https://news.axqdyy.tech">今日透镜</a><a href="https://video.axqdyy.tech">片刻映像</a></div>
+</footer>
+
 <script th:if="${ad != null}" th:inline="javascript">
-window.addEventListener('load', function () {
-  setTimeout(function () {
-    fetch('/api/impression', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0})
-    }).catch(function () {});
-  }, 900);
-});
+(function () {
+    var payload = {serveToken: /*[[${ad.serveToken}]]*/ '', adId: /*[[${ad.adId}]]*/ 0, campaignId: /*[[${ad.campaignId}]]*/ 0};
+    var reported = false;
+    function report() {
+        if (reported) return;
+        reported = true;
+        fetch('/api/impression', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)}).catch(function () {});
+    }
+    window.addEventListener('load', function () {
+        var ad = document.getElementById('sponsored');
+        if (!ad) return;
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting && entry.intersectionRatio >= 0.35) { report(); observer.disconnect(); }
+                });
+            }, {threshold: [0.35]});
+            observer.observe(ad);
+        } else { setTimeout(report, 900); }
+    });
+})();
+</script>
+<script th:inline="javascript">
+(function () {
+    var initialComments = /*[[${openComments}]]*/ null;
+    var composer = document.getElementById('composer-text');
+    var counter = document.querySelector('.char-count');
+    var imageInput = document.querySelector('.image-picker input[type=file]');
+
+    function updateCounter() {
+        if (composer && counter) counter.textContent = composer.value.length;
+    }
+    if (composer) {
+        updateCounter();
+        composer.addEventListener('input', function () {
+            updateCounter();
+            composer.style.height = 'auto';
+            composer.style.height = Math.min(composer.scrollHeight, 180) + 'px';
+        });
+        composer.dispatchEvent(new Event('input'));
+    }
+    if (imageInput) imageInput.addEventListener('change', function () {
+        var label = document.querySelector('.image-picker-label');
+        var file = imageInput.files && imageInput.files[0];
+        label.textContent = file ? file.name : '添加图片';
+        imageInput.closest('.image-picker').classList.toggle('has-file', !!file);
+        if (file && file.size > 8 * 1024 * 1024) {
+            label.textContent = '图片超过 8 MB，请重新选择';
+            imageInput.value = '';
+        }
+    });
+
+    function syncDialogState() {
+        document.body.classList.toggle('dialog-open', !!document.querySelector('dialog[open]'));
+    }
+    function openComments(id) {
+        var dialog = document.getElementById(id);
+        if (!dialog) return;
+        document.querySelectorAll('dialog[open]').forEach(function (item) { if (item !== dialog) item.close(); });
+        if (!dialog.open) dialog.showModal();
+        syncDialogState();
+        var input = dialog.querySelector('textarea');
+        if (input) setTimeout(function () { input.focus({preventScroll: true}); }, 80);
+    }
+    document.querySelectorAll('[data-open-comments]').forEach(function (button) {
+        button.addEventListener('click', function () { openComments(button.getAttribute('data-comment-target')); });
+    });
+    document.querySelectorAll('dialog').forEach(function (dialog) {
+        dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', syncDialogState);
+        dialog.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+            button.addEventListener('click', function () { dialog.close(); });
+        });
+    });
+
+    var shareToast = document.getElementById('share-toast');
+    var timer;
+    document.querySelectorAll('[data-share]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            var key = button.closest('[data-open-comments]') ? button.closest('[data-open-comments]').getAttribute('data-comment-target').replace('comments-', '') : '';
+            var card = button.closest('.post-card');
+            if (card) key = card.id.replace('post-', '');
+            var url = location.origin + '/#post-' + key;
+            try {
+                if (navigator.share && window.matchMedia('(max-width: 760px)').matches) {
+                    await navigator.share({title: '微风广场 · ' + (button.dataset.shareAuthor || '此刻'), url: url});
+                    return;
+                }
+                await navigator.clipboard.writeText(url);
+            } catch (error) {
+                var input = document.createElement('textarea');
+                input.value = url; document.body.appendChild(input); input.select();
+                try { document.execCommand('copy'); } catch (ignored) {}
+                input.remove();
+            }
+            shareToast.hidden = false;
+            clearTimeout(timer);
+            timer = setTimeout(function () { shareToast.hidden = true; }, 2600);
+        });
+    });
+
+    var searchToggle = document.querySelector('[data-toggle-search]');
+    if (searchToggle) searchToggle.addEventListener('click', function () {
+        document.body.classList.toggle('search-open');
+        if (document.body.classList.contains('search-open')) setTimeout(function () { document.querySelector('.mobile-search-drawer input').focus(); }, 40);
+    });
+
+    if (initialComments) setTimeout(function () { openComments('comments-' + initialComments); }, 100);
+})();
 </script>
 </body>
 </html>

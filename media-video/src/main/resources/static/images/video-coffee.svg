@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="morning" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8ebd0"/><stop offset=".45" stop-color="#d8b58a"/><stop offset="1" stop-color="#77533f"/></linearGradient>
+    <radialGradient id="window"><stop offset="0" stop-color="#fffceb"/><stop offset=".58" stop-color="#ffe5ad"/><stop offset="1" stop-color="#e3ae70"/></radialGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a46d4f"/><stop offset=".22" stop-color="#7d4e39"/><stop offset="1" stop-color="#3f2620"/></linearGradient>
+    <radialGradient id="saucer" cx=".46" cy=".38" r=".72"><stop offset="0" stop-color="#fff9ee"/><stop offset=".62" stop-color="#e9d6bc"/><stop offset=".88" stop-color="#b9987e"/><stop offset="1" stop-color="#8b6957"/></radialGradient>
+    <radialGradient id="cupBody" cx=".3" cy=".2" r=".95"><stop offset="0" stop-color="#fffdf8"/><stop offset=".45" stop-color="#ecd9c1"/><stop offset=".82" stop-color="#ba9479"/><stop offset="1" stop-color="#906956"/></radialGradient>
+    <radialGradient id="coffee" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#d9a56c"/><stop offset=".5" stop-color="#ad6d3e"/><stop offset=".85" stop-color="#6f3a20"/><stop offset="1" stop-color="#4a2315"/></radialGradient>
+    <linearGradient id="spoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9e3"/><stop offset=".45" stop-color="#c8ad8e"/><stop offset="1" stop-color="#7c6255"/></linearGradient>
+    <linearGradient id="book" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#345c59"/><stop offset="1" stop-color="#193638"/></linearGradient>
+    <radialGradient id="lightBeam"><stop offset="0" stop-color="#fff1c6" stop-opacity=".68"/><stop offset="1" stop-color="#fff1c6" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="soft4"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .05 0"/></filter>
+  </defs>
+  <rect width="720" height="960" fill="url(#morning)"/>
+
+  <!-- Blurred window and sunlit leaves -->
+  <g filter="url(#soft)">
+    <rect x="68" y="22" width="470" height="610" rx="18" fill="url(#window)"/>
+    <path d="M303 30v590M80 312h448" stroke="#9b755a" stroke-width="20" opacity=".55"/>
+    <ellipse cx="196" cy="170" rx="150" ry="80" fill="#fff6d4" opacity=".48" transform="rotate(-24 196 170)"/>
+    <g fill="#6c966a" opacity=".6"><ellipse cx="568" cy="176" rx="38" ry="95" transform="rotate(32 568 176)"/><ellipse cx="624" cy="255" rx="34" ry="102" transform="rotate(51 624 255)"/><ellipse cx="634" cy="122" rx="31" ry="86" transform="rotate(64 634 122)"/><ellipse cx="522" cy="284" rx="23" ry="74" transform="rotate(12 522 284)"/></g>
+    <rect x="590" y="280" width="86" height="160" rx="24" fill="#d9d1bc" opacity=".68"/>
+  </g>
+  <circle cx="264" cy="176" r="150" fill="url(#lightBeam)" opacity=".8"/>
+
+  <!-- Wooden table with sunlight -->
+  <path d="M0 590q360-48 720 0v370H0Z" fill="url(#table)"/>
+  <g stroke="#5a372b" stroke-width="2" opacity=".28" fill="none"><path d="M0 680q340-33 720-8M0 786q280-22 720-3M0 884h720"/><path d="M178 606q14 172 4 354M556 600q-15 180-4 360" opacity=".55"/></g>
+  <ellipse cx="308" cy="580" rx="330" ry="116" fill="url(#lightBeam)" opacity=".72" transform="rotate(-8 308 580)"/>
+
+  <!-- Closed book at the edge -->
+  <g transform="translate(0 670) rotate(-5 360 670)">
+    <rect x="-40" y="580" width="284" height="184" rx="12" fill="#172426" opacity=".4" filter="url(#soft4)"/>
+    <rect x="-50" y="562" width="280" height="182" rx="9" fill="url(#book)"/>
+    <rect x="-38" y="576" width="256" height="154" rx="5" fill="none" stroke="#6d9b8f" stroke-width="1.5" opacity=".55"/>
+    <path d="M-26 590h232" stroke="#d6c187" stroke-width="2" opacity=".55"/>
+    <rect x="38" y="610" width="116" height="48" rx="3" fill="#e8dcc0" opacity=".88"/>
+    <path d="M55 628h80M55 640h52" stroke="#6d5b4d" stroke-width="2" opacity=".65"/>
+    <path d="M214 560v190" stroke="#d9c7aa" stroke-width="8" opacity=".85"/>
+  </g>
+
+  <!-- Saucer, cup and latte art -->
+  <ellipse cx="402" cy="718" rx="238" ry="74" fill="#1e0f0b" opacity=".45" filter="url(#shadow)"/>
+  <ellipse cx="392" cy="680" rx="232" ry="108" fill="#c7b39c"/>
+  <ellipse cx="392" cy="662" rx="232" ry="108" fill="url(#saucer)"/>
+  <ellipse cx="392" cy="658" rx="152" ry="68" fill="#d5bca0" opacity=".64"/>
+  <ellipse cx="392" cy="657" rx="146" ry="64" fill="#f3e5d1"/>
+  <ellipse cx="392" cy="655" rx="138" ry="58" fill="none" stroke="#c6a587" stroke-width="2" opacity=".65"/>
+  <ellipse cx="434" cy="682" rx="142" ry="42" fill="#20100b" opacity=".24" filter="url(#soft4)"/>
+
+  <!-- Cup handle behind body -->
+  <path d="M488 538c118-34 140 102 16 122" fill="none" stroke="#b28d74" stroke-width="30" stroke-linecap="round"/>
+  <path d="M488 538c118-34 140 102 16 122" fill="none" stroke="url(#cupBody)" stroke-width="23" stroke-linecap="round"/>
+  <path d="M502 553c80-22 98 74 15 90" fill="none" stroke="#8f6d5c" stroke-width="4" opacity=".45" stroke-linecap="round"/>
+
+  <!-- Cup body -->
+  <path d="M230 482c6 144 68 208 156 210 88-2 154-66 164-204-62 48-255 50-320-6Z" fill="url(#cupBody)"/>
+  <path d="M254 580c48 46 168 53 260-2" fill="none" stroke="#fff5de" stroke-width="2" opacity=".36"/>
+  <ellipse cx="390" cy="488" rx="166" ry="72" fill="#f8ead4"/>
+  <ellipse cx="390" cy="485" rx="154" ry="63" fill="#e0c5a4"/>
+  <ellipse cx="390" cy="486" rx="144" ry="55" fill="url(#coffee)"/>
+  <!-- crema swirls and rosetta -->
+  <path d="M286 482c34-39 104-50 153-18" fill="none" stroke="#efc68b" stroke-width="5" stroke-linecap="round" opacity=".48"/>
+  <g fill="#f5d8a9" opacity=".92">
+    <path d="M388 450c-20-4-29 10-17 19 16 12 45 14 63 3-16-16-29-20-46-22Z"/>
+    <path d="M388 466c-31-8-48 4-32 15 12 8 32 8 45 2-5-7-8-12-13-17Z" opacity=".85"/>
+    <path d="M391 466c31-8 48 4 32 15-12 8-32 8-45 2 5-7 8-12 13-17Z" opacity=".85"/>
+    <path d="M388 480c-26-6-36 4-23 11 8 4 20 4 28 0-2-4-3-8-5-11Z" opacity=".8"/>
+    <path d="M391 480c26-6 36 4 23 11-8 4-20 4-28 0 2-4 3-8 5-11Z" opacity=".8"/>
+    <path d="M390 493c-14-3-20 2-14 7 5 4 17 4 24 1-3-4-6-6-10-8Z" opacity=".8"/>
+    <path d="M387 507c4 5 11 6 17 0" fill="none" stroke="#f5d8a9" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Spoon at right -->
+  <g transform="rotate(18 550 710)">
+    <ellipse cx="552" cy="678" rx="25" ry="42" fill="url(#spoon)"/>
+    <ellipse cx="550" cy="677" rx="17" ry="31" fill="#b3957d" opacity=".45"/>
+    <path d="M550 717c-2 62-8 114-20 163" fill="none" stroke="url(#spoon)" stroke-width="11" stroke-linecap="round"/>
+  </g>
+
+  <!-- Scattered beans -->
+  <g fill="#5a3120" stroke="#35180f" stroke-width="2">
+    <g transform="translate(604 708) rotate(28)"><ellipse rx="15" ry="10"/><path d="M-11 0Q0-6 11 0" fill="none" stroke="#c28b62" stroke-width="1.6"/></g>
+    <g transform="translate(638 745) rotate(-22)"><ellipse rx="14" ry="9"/><path d="M-10 0Q0 5 10 0" fill="none" stroke="#c28b62" stroke-width="1.6"/></g>
+    <g transform="translate(580 760) rotate(64)"><ellipse rx="13" ry="9"/><path d="M-9 0Q0-5 9 0" fill="none" stroke="#c28b62" stroke-width="1.6"/></g>
+    <g transform="translate(134 718) rotate(-38)"><ellipse rx="15" ry="10"/><path d="M-11 0Q0-6 11 0" fill="none" stroke="#c28b62" stroke-width="1.6"/></g>
+  </g>
+
+  <!-- Steam -->
+  <g fill="none" stroke="#fff8e8" stroke-linecap="round" filter="url(#soft4)">
+    <path d="M326 434c-38-62 32-79 0-139-10-19-16-39-9-58" stroke-width="12" opacity=".38"/>
+    <path d="M393 424c40-66-26-95 8-160 12-22 10-46 1-68" stroke-width="11" opacity=".32"/>
+    <path d="M457 440c-23-43 18-67 6-114-5-20-2-34 7-51" stroke-width="9" opacity=".26"/>
+  </g>
+  <rect width="720" height="960" filter="url(#grain)" opacity=".55"/>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7799a3"/><stop offset=".5" stop-color="#d9d5b1"/><stop offset="1" stop-color="#f5d69a"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b8d79"/><stop offset="1" stop-color="#b78d5e"/></linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b65e"/><stop offset=".5" stop-color="#c98a43"/><stop offset="1" stop-color="#8d5736"/></linearGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3d35"/><stop offset=".5" stop-color="#2c2222"/><stop offset="1" stop-color="#18151a"/></linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e0a7"/><stop offset="1" stop-color="#75a5aa"/></linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fff7d5"/><stop offset=".55" stop-color="#ffe1a0"/><stop offset="1" stop-color="#ffd481" stop-opacity=".2"/></radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .74  0 0 0 .055 0"/></filter>
+  </defs>
+  <rect width="800" height="520" fill="url(#sky)"/>
+  <circle cx="620" cy="138" r="112" fill="url(#sun)"/>
+  <circle cx="620" cy="138" r="43" fill="#fff1c2" opacity=".92"/>
+  <g fill="#f8e5bd" opacity=".4"><ellipse cx="185" cy="110" rx="120" ry="16"/><ellipse cx="380" cy="152" rx="73" ry="11"/><ellipse cx="702" cy="192" rx="118" ry="14"/></g>
+  <g fill="none" stroke="#40515a" stroke-width="1.8" stroke-linecap="round" opacity=".58"><path d="M296 132q12-9 23-1 8-7 18-1"/><path d="M340 116q8-6 16-1 6-4 13 0"/><path d="M270 150q7-5 13-1 6-4 11 0"/></g>
+  <path d="M0 272 80 238 148 254 232 197 320 248 398 218 480 244 570 208 660 250 738 223 800 244V390H0Z" fill="url(#far)" opacity=".72"/>
+  <path d="M0 308 100 270 192 294 288 255 390 282 490 248 604 282 704 264 800 278V400H0Z" fill="#a26e4d" opacity=".71"/>
+  <path d="M0 322c152-26 304-10 432 22 130 30 256 28 368 8v168H0Z" fill="url(#field)"/>
+  <path d="M0 394c165-40 320 18 482 37 111 13 213 1 318-29v118H0Z" fill="#b67540"/>
+  <path d="M0 438c160-12 340 43 520 47 101 2 193-17 280-34v69H0Z" fill="#7d4d35"/>
+  <path d="M0 472c150 4 318 31 486 34 110 2 211-8 314-27v41H0Z" fill="#4d342d"/>
+  <!-- River catching sky -->
+  <path d="M440 344c90 1 189 17 360-22v141c-135 26-251 17-370-17-63-18-98-44-71-69 17-16 45-30 81-33Z" fill="url(#river)" opacity=".88"/>
+  <g fill="none" stroke-linecap="round"><path d="M492 356c76 1 165 11 240-9" stroke="#fff1c4" stroke-width="4" opacity=".62"/><path d="M478 385c107 12 191 15 311-12" stroke="#e0f1e3" stroke-width="3" opacity=".42"/><path d="M546 421c89 0 151-5 214-17" stroke="#cae7e1" stroke-width="3" opacity=".35"/></g>
+  <!-- Sweeping railway -->
+  <path d="M-20 458C185 455 331 424 479 389c106-25 200-53 341-81" fill="none" stroke="#2c2222" stroke-width="30" opacity=".24"/>
+  <path d="M-20 443C185 439 331 407 479 373c106-25 200-52 341-79" fill="none" stroke="#3b2d2c" stroke-width="8"/>
+  <path d="M-20 455C185 449 331 419 479 384c106-25 200-52 341-78" fill="none" stroke="#3b2d2c" stroke-width="8"/>
+  <path d="M-20 449C185 444 331 413 479 378c106-25 200-52 341-79" fill="none" stroke="#b88a62" stroke-width="2.2" stroke-dasharray="5 11" opacity=".85"/>
+  <g stroke="#2b2022" stroke-width="4" opacity=".82"><path d="M36 437v27M78 436v26M122 434v25M167 432v24M214 429v23M262 425v23M311 419v23M361 411v24M411 400v24M461 388v24M511 375v24M562 361v25M614 347v25M667 334v25M720 322v25M772 311v25"/></g>
+  <!-- Train gliding north -->
+  <g transform="translate(230 337) rotate(-9)">
+    <path d="M0 30c0-17 12-29 30-29h206c29 0 42 11 62 30l24 27H0Z" fill="#f8e6bf"/>
+    <path d="M0 40h330v25a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7Z" fill="#b23a2f"/>
+    <path d="M0 48h328" stroke="#e9bb74" stroke-width="3"/>
+    <g fill="#30545d"><rect x="34" y="17" width="38" height="20" rx="4"/><rect x="86" y="17" width="38" height="20" rx="4"/><rect x="138" y="17" width="38" height="20" rx="4"/><rect x="190" y="17" width="38" height="20" rx="4"/><path d="M246 17h36l20 20h-56Z"/></g>
+    <g fill="#ffe8a6" opacity=".75"><rect x="38" y="21" width="11" height="12" rx="1"/><rect x="90" y="21" width="11" height="12" rx="1"/><rect x="142" y="21" width="11" height="12" rx="1"/><rect x="194" y="21" width="11" height="12" rx="1"/></g>
+    <circle cx="280" cy="55" r="4" fill="#ffe6a1"/>
+    <g fill="#302629"><circle cx="58" cy="70" r="7"/><circle cx="100" cy="70" r="7"/><circle cx="144" cy="70" r="7"/><circle cx="218" cy="70" r="7"/><circle cx="264" cy="70" r="7"/></g>
+  </g>
+  <!-- Autumn trees and drifting leaves -->
+  <g transform="translate(52 353)">
+    <path d="M33 83 39-19h11l6 102Z" fill="#4e3028"/><path d="M45 20 16-2M47 8l27-22" stroke="#4e3028" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#d6853e"><circle cx="13" cy="-6" r="37"/><circle cx="54" cy="-33" r="45"/><circle cx="88" cy="0" r="34"/><circle cx="46" cy="5" r="43"/></g>
+    <g fill="#f0bd5e" opacity=".8"><circle cx="40" cy="-42" r="23"/><circle cx="82" cy="-12" r="20"/><circle cx="5" cy="2" r="16"/></g>
+  </g>
+  <g transform="translate(714 320) scale(.8)">
+    <path d="M33 83 39-19h11l6 102Z" fill="#4e3028"/>
+    <g fill="#c5753a"><circle cx="15" cy="-5" r="38"/><circle cx="55" cy="-33" r="45"/><circle cx="86" cy="2" r="33"/><circle cx="44" cy="6" r="40"/></g>
+    <g fill="#edb75a" opacity=".8"><circle cx="47" cy="-42" r="22"/><circle cx="79" cy="-13" r="18"/></g>
+  </g>
+  <g fill="#f5c367"><path d="M160 232q13-11 23 4-15 8-23-4Z"/><path d="M372 280q13-7 20 7-14 6-20-7Z"/><path d="M568 240q11-9 19 4-12 6-19-4Z"/><path d="M684 390q12-7 19 6-13 6-19-6Z"/><path d="M204 372q10-8 18 3-11 6-18-3Z"/><path d="M610 304q9-7 16 3-10 5-16-3Z"/></g>
+  <rect width="800" height="520" filter="url(#grain)" opacity=".55"/>
+</svg>

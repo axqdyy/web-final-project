@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77a6bc"/><stop offset=".52" stop-color="#c7d9cf"/><stop offset="1" stop-color="#f6dba6"/></linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fff9d9"/><stop offset=".4" stop-color="#ffe5a2" stop-opacity=".75"/><stop offset="1" stop-color="#ffd981" stop-opacity="0"/></radialGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#92c6c1"/><stop offset=".55" stop-color="#5593a3"/><stop offset="1" stop-color="#2b657f"/></linearGradient>
+    <linearGradient id="path" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c69f"/><stop offset=".5" stop-color="#bd8d68"/><stop offset="1" stop-color="#7f5a4f"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86a878"/><stop offset="1" stop-color="#416d5c"/></linearGradient>
+    <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd36c"/><stop offset=".5" stop-color="#e88a3c"/><stop offset="1" stop-color="#a64931"/></linearGradient>
+    <linearGradient id="leafB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b84a"/><stop offset="1" stop-color="#b85a32"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".88" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .78  0 0 0 .055 0"/></filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="651" cy="117" r="170" fill="url(#sun)"/><circle cx="651" cy="117" r="39" fill="#fff3c7" opacity=".9"/>
+  <g fill="#fff" opacity=".42"><ellipse cx="230" cy="98" rx="105" ry="17" filter="url(#soft)"/><ellipse cx="465" cy="148" rx="91" ry="13" filter="url(#soft)"/></g>
+  <!-- Distant riverbank city -->
+  <path d="M0 266 90 243 165 258 260 227 342 254 430 239 518 260 602 232 684 250 800 224V324H0Z" fill="#6c9397" opacity=".5"/>
+  <g fill="#547380" opacity=".45"><rect x="40" y="246" width="24" height="58"/><rect x="70" y="230" width="18" height="74"/><rect x="96" y="250" width="32" height="54"/><rect x="282" y="232" width="22" height="61"/><rect x="308" y="216" width="17" height="77"/><rect x="328" y="244" width="30" height="49"/><rect x="562" y="244" width="21" height="59"/><rect x="588" y="220" width="19" height="83"/><rect x="612" y="238" width="30" height="65"/><rect x="704" y="236" width="21" height="58"/><rect x="730" y="220" width="18" height="74"/></g>
+  <path d="M0 288c118-10 229 10 334 4 156-9 313-26 466-10v110H0Z" fill="url(#river)"/>
+  <g fill="none" stroke-linecap="round"><path d="M478 308c84-2 160-10 240-24" stroke="#fff0c4" stroke-width="4" opacity=".58"/><path d="M532 333c73-3 139-12 200-24" stroke="#d5ebe2" stroke-width="3" opacity=".45"/><path d="M460 362c113-2 226-18 318-40" stroke="#bce0dd" stroke-width="3" opacity=".32"/><path d="M378 303c54 0 118-4 172-13" stroke="#ffe6ad" stroke-width="2.5" opacity=".42"/></g>
+  <!-- Grass bank and winding riverside path -->
+  <path d="M0 296c74 22 138 60 204 101 100 64 227 73 359 46 84-18 157-12 237 9v48H0Z" fill="url(#grass)"/>
+  <path d="M0 348c112 4 207 39 296 81 122 61 270 66 414 27 35-9 64-14 90-12v56H0Z" fill="#476f60" opacity=".7"/>
+  <path d="M0 396c132 9 238 48 345 77 148 40 308 23 455-20v47H0Z" fill="url(#path)"/>
+  <path d="M0 420c128 10 235 47 342 75 135 36 275 28 416-7" fill="none" stroke="#f3d7b2" stroke-width="3" stroke-dasharray="32 23" opacity=".48" stroke-linecap="round"/>
+  <!-- Autumn trees on left and right -->
+  <g><path d="M119 365c7-87 1-196-27-280l23-9c35 86 41 193 35 296Z" fill="#5b3f34"/><path d="M111 182c-27-41-49-82-79-111M120 161c22-52 51-91 83-125M110 223c-33-27-59-45-89-55" fill="none" stroke="#5b3f34" stroke-width="10" stroke-linecap="round"/><g fill="url(#leafA)"><circle cx="95" cy="104" r="94"/><circle cx="23" cy="167" r="72"/><circle cx="183" cy="148" r="88"/><circle cx="133" cy="38" r="74"/><circle cx="224" cy="79" r="63"/></g><g fill="#f7c45d" opacity=".72"><circle cx="66" cy="83" r="39"/><circle cx="160" cy="127" r="33"/><circle cx="212" cy="64" r="29"/><circle cx="23" cy="154" r="28"/></g></g>
+  <g><path d="M737 452c-14-76-16-172 10-245l22 7c-19 75-12 166-5 242Z" fill="#5b3f34"/><g fill="url(#leafB)"><circle cx="755" cy="194" r="89"/><circle cx="699" cy="231" r="56"/><circle cx="797" cy="263" r="67"/></g><g fill="#ffd36a" opacity=".65"><circle cx="753" cy="166" r="34"/><circle cx="799" cy="237" r="25"/></g></g>
+  <!-- Cyclist and bicycle, moving toward the right -->
+  <ellipse cx="424" cy="433" rx="198" ry="13" fill="#322c2c" opacity=".3" filter="url(#soft)"/>
+  <g transform="translate(248 289)">
+    <!-- wheels -->
+    <g fill="none"><circle cx="72" cy="102" r="62" stroke="#263237" stroke-width="8"/><circle cx="72" cy="102" r="50" stroke="#d5dcd3" stroke-width="2.2"/><circle cx="278" cy="102" r="62" stroke="#263237" stroke-width="8"/><circle cx="278" cy="102" r="50" stroke="#d5dcd3" stroke-width="2.2"/></g>
+    <g stroke="#9ba9a5" stroke-width="1.3" opacity=".72"><path d="M72 52v100M22 102h100M37 67l70 70M107 67l-70 70"/><path d="M278 52v100M228 102h100M243 67l70 70M313 67l-70 70"/></g>
+    <g fill="#263237"><circle cx="72" cy="102" r="7"/><circle cx="278" cy="102" r="7"/></g>
+    <!-- frame -->
+    <g fill="none" stroke="#e97d4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M72 102 145 43l104 1-66 58ZM145 43l36 59M181 102 249 43M278 102l-31-59M249 43l5-28"/><path d="M104 31q23-10 47 1" stroke="#28343a" stroke-width="7"/></g>
+    <circle cx="181" cy="102" r="18" fill="none" stroke="#414c4d" stroke-width="5"/><path d="M181 102h44" stroke="#5b6564" stroke-width="4" stroke-linecap="round"/>
+    <!-- rider: coral windbreaker, dark trousers -->
+    <path d="M200 33c12-37 64-56 104-31l17 49-19 35-65-10-26-19Z" fill="#de6c4f"/>
+    <path d="M249 14c18-11 42-4 51 9l-26 29-30-24Z" fill="#ef9162"/>
+    <path d="M299 42c15 7 26 19 35 33l24-4 5 10-38 11-29-31Z" fill="#f0a474"/>
+    <circle cx="312" cy="12" r="21" fill="#d99c73"/><path d="M287 15c-2-22 20-35 42-25 13 5 15 20 9 27-15-12-31-11-51-2Z" fill="#eaf1e8"/><path d="M289 12h49" stroke="#2b555d" stroke-width="5"/><circle cx="322" cy="20" r="10" fill="none" stroke="#2c4547" stroke-width="2.5"/>
+    <path d="M214 68c-4 16 4 30 16 38l40 23-6 19-63-22c-20-8-27-28-17-47l14-21Z" fill="#294954"/>
+    <path d="M258 128c19 17 27 39 16 65l-8 23-17-4 1-31-23-30Z" fill="#294954"/>
+    <path d="M193 104c-2-9 4-16 12-16s14 7 13 16v14h-25Z" fill="#e9edf0"/><path d="M237 196h44v12h-44Z" fill="#e9edf0"/>
+    <path d="M151 40h-26v10h26M104 33h-16v9h16" fill="#2c383b"/>
+  </g>
+  <!-- Motion lines, falling leaves -->
+  <g fill="none" stroke="#fff4d0" stroke-linecap="round" opacity=".55"><path d="M173 343h68M145 360h54M178 382h95M555 330h68M577 350h46" stroke-width="2.5"/></g>
+  <g fill="#f4b955"><path d="M188 270q13-10 22 4-14 7-22-4Z"/><path d="M585 286q12-8 20 4-13 6-20-4Z"/><path d="M623 368q10-8 18 3-11 6-18-3Z"/><path d="M85 457q12-8 20 4-13 6-20-4Z"/><path d="M705 414q11-8 19 4-12 6-19-4Z"/><path d="M419 220q10-7 17 3-10 5-17-3Z"/></g>
+  <rect width="800" height="500" filter="url(#grain)" opacity=".52"/>
+</svg>

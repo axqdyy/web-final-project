@@ -1,1 +1,37 @@
-<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用户登录 · 微风广场</title><style>body{margin:0;background:#eef2ee;color:#17191d;font-family:"Microsoft YaHei UI",sans-serif}.page{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}.card{width:min(440px,100%);background:#fff;border:1px solid #dce2dd;border-radius:22px;padding:34px;box-shadow:0 20px 50px rgba(38,58,48,.1)}.brand{display:flex;justify-content:space-between;align-items:center;color:inherit;text-decoration:none}.brand b{font:24px "Songti SC",serif}.brand span{font-size:9px;color:#6d8577}h1{font:33px "Songti SC",serif;margin:36px 0 10px}.intro{color:#707880;font-size:12px;line-height:1.8}.form{display:grid;gap:15px;margin-top:24px}label{display:grid;gap:7px;font-size:10px;color:#687078}input{border:1px solid #d5dad6;border-radius:12px;padding:13px;font:13px inherit;outline:0}input:focus{border-color:#6b9a84}button{border:0;border-radius:999px;background:#176b59;color:#fff;padding:13px;cursor:pointer;font-weight:700}.demo{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}.demo button{padding:7px 10px;font-size:10px;background:#edf4ef;color:#426253}.error{color:#b23c4d;font-size:11px}a.back{display:block;text-align:center;margin-top:16px;color:#707880;font-size:11px}</style></head><body><main class="page"><article class="card"><a class="brand" href="/"><b>微风广场</b><span>BREEZE SQUARE</span></a><h1>登录你的账号</h1><p class="intro">填写昵称、手机号和密码，注册后即可保存站内互动并获得相关内容。</p><form class="form" method="post" action="/register"><label>昵称<input name="displayName" th:value="${displayName}" placeholder="给自己起个昵称" required></label><label>手机号<input name="phone" th:value="${phone}" placeholder="例如 13800000001" required></label><label>密码<input name="password" type="password" placeholder="请输入密码" required></label><p class="error" th:if="${error}" th:text="${error}">注册失败，请检查手机号是否已注册</p><button type="submit">注册并登录</button></form><p><a href="/login" style="color:inherit;font-size:11px">已有账号？直接登录</a></p><a class="back" href="/">先逛逛广场</a></article></main><script>function fill(p){document.querySelector('[name=phone]').value=p;document.querySelector('[name=password]').value='demo123';}</script></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eef3ed">
+    <title>注册 · 微风广场</title>
+    <link rel="stylesheet" href="/css/feed.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body class="feed-auth-page">
+<main class="feed-auth">
+    <section class="feed-auth-card">
+        <div class="feed-auth-art">
+            <img src="/images/feed-sunset.svg" alt="">
+            <a class="feed-logo" href="/"><i>微</i><span><strong>微风广场</strong><small>BREEZE SQUARE</small></span></a>
+            <div class="feed-auth-quote"><small>A NEW VOICE</small><h2>每一个此刻，<br>都值得被分享。</h2><p>一张照片、一句心情、一次刚刚发生的相遇，都会在这里得到回应。</p></div>
+        </div>
+        <div class="feed-auth-form">
+            <span class="auth-eyebrow">JOIN THE SQUARE</span>
+            <h1>成为微风的新朋友</h1>
+            <p class="feed-auth-lead">填写昵称、手机号和密码即可注册。注册成功后会回到微风广场，你的分享也会立刻出现在动态里。</p>
+            <form method="post" action="/register">
+                <input type="hidden" name="next" th:if="${next != null}" th:value="${next}">
+                <label class="feed-auth-field">昵称<input name="displayName" th:value="${displayName}" maxlength="20" autocomplete="nickname" placeholder="朋友们怎么称呼你？" required></label>
+                <label class="feed-auth-field">手机号<input name="phone" th:value="${phone}" type="tel" inputmode="numeric" autocomplete="username" placeholder="请输入手机号" required></label>
+                <label class="feed-auth-field">密码<input name="password" type="password" minlength="6" autocomplete="new-password" placeholder="至少 6 位字符" required></label>
+                <p class="feed-auth-error" th:if="${error}" role="alert" th:text="${error}">注册失败</p>
+                <button class="feed-auth-submit" type="submit">注册，分享第一个此刻</button>
+            </form>
+            <p class="feed-auth-switch">已经注册过了？<a th:href="@{/login(next=${next})}">直接登录</a></p>
+            <a class="feed-auth-back" href="/">先逛逛广场</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

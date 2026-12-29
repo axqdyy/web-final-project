@@ -32,3 +32,26 @@ CREATE TABLE IF NOT EXISTS video_comments (
     content TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS video_follows (
+    user_uid TEXT NOT NULL,
+    author_key TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_uid, author_key)
+);
+
+CREATE TABLE IF NOT EXISTS video_uploads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_uid TEXT NOT NULL,
+    display_name TEXT NOT NULL,
+    caption TEXT NOT NULL,
+    tags TEXT,
+    original_name TEXT,
+    stored_name TEXT NOT NULL UNIQUE,
+    content_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_video_comments_key ON video_comments(video_key,id);
+CREATE INDEX IF NOT EXISTS idx_video_uploads_user ON video_uploads(user_uid,id);

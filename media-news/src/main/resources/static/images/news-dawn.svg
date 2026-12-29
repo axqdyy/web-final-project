@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#243d52"/><stop offset=".3" stop-color="#54768a"/><stop offset=".58" stop-color="#d59a88"/><stop offset=".8" stop-color="#f3c99d"/><stop offset="1" stop-color="#fae1b9"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff5d5"/><stop offset=".4" stop-color="#ffdb9e" stop-opacity=".8"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a7f8e"/><stop offset="1" stop-color="#c6a3a0"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4c5d"/><stop offset="1" stop-color="#263745"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a34"/><stop offset="1" stop-color="#0d1820"/></linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35434c"/><stop offset="1" stop-color="#15212a"/></linearGradient>
+    <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe4a3"/><stop offset="1" stop-color="#f29b57"/></linearGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#ffe8ad" stop-opacity=".9"/><stop offset="1" stop-color="#ffd88b" stop-opacity="0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .75  0 0 0 .065 0"/></filter>
+  </defs>
+  <rect width="800" height="900" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".5"><circle cx="120" cy="80" r="1.2"/><circle cx="222" cy="132" r="1"/><circle cx="310" cy="58" r="1.3"/><circle cx="565" cy="102" r="1.2"/><circle cx="673" cy="168" r="1"/><circle cx="510" cy="188" r=".9"/></g>
+  <ellipse cx="260" cy="252" rx="210" ry="22" fill="#f8d7bd" opacity=".22" transform="rotate(-6 260 252)"/>
+  <ellipse cx="610" cy="318" rx="190" ry="16" fill="#ffe1bf" opacity=".27" transform="rotate(4 610 318)"/>
+  <circle cx="535" cy="470" r="200" fill="url(#glow)"/>
+  <circle cx="535" cy="470" r="78" fill="#ffe7ad" opacity=".96"/>
+  <g fill="none" stroke="#243445" stroke-width="2.2" stroke-linecap="round" opacity=".7"><path d="M270 320q12-9 24-1 9-8 19-2"/><path d="M312 300q8-6 16-1 6-5 14-1"/><path d="M606 336q10-8 20-1 8-6 16-1"/></g>
+
+  <!-- Layered skyline -->
+  <g fill="url(#far)" opacity=".64">
+    <rect x="42" y="448" width="104" height="260"/><rect x="144" y="402" width="78" height="310"/><rect x="224" y="462" width="112" height="250"/><rect x="332" y="424" width="74" height="290"/><rect x="408" y="480" width="126" height="240"/><rect x="536" y="430" width="72" height="280"/><rect x="608" y="456" width="95" height="260"/><rect x="698" y="410" width="88" height="310"/>
+    <path d="M144 402h78l-9-24h-61zM332 424h74l-13-31h-46zM698 410h88l-15-28h-56z"/>
+  </g>
+  <g fill="url(#mid)">
+    <rect x="-15" y="500" width="136" height="260"/><rect x="112" y="534" width="110" height="220"/><rect x="230" y="476" width="90" height="280"/><rect x="322" y="548" width="142" height="210"/><rect x="472" y="502" width="96" height="258"/><rect x="579" y="536" width="126" height="226"/><rect x="710" y="484" width="120" height="280"/>
+    <path d="M230 476h90l-10-22h-71zM472 502h96l-13-27h-70zM710 484h120l-22-35h-80z"/>
+    <rect x="274" y="442" width="4" height="36"/><rect x="515" y="458" width="4" height="44"/>
+  </g>
+  <g fill="#ffd68c" opacity=".62">
+    <rect x="26" y="536" width="15" height="23"/><rect x="58" y="580" width="15" height="23"/><rect x="82" y="536" width="15" height="23" fill="#ffecc2"/><rect x="142" y="568" width="17" height="22"/><rect x="178" y="610" width="17" height="22" fill="#ffb775"/><rect x="256" y="508" width="16" height="24"/><rect x="290" y="566" width="16" height="24" fill="#ffe4a6"/><rect x="356" y="590" width="14" height="21"/><rect x="494" y="530" width="18" height="25" fill="#ffe7b0"/><rect x="530" y="578" width="18" height="25"/><rect x="618" y="566" width="19" height="24" fill="#ffbd7e"/><rect x="656" y="620" width="19" height="24"/><rect x="744" y="520" width="18" height="26"/><rect x="778" y="572" width="18" height="26" fill="#ffe6ae"/>
+  </g>
+  <rect x="0" y="640" width="800" height="86" fill="url(#glow)" opacity=".24"/>
+
+  <!-- Street-level bakery and first light -->
+  <g>
+    <rect x="0" y="646" width="800" height="254" fill="url(#near)"/>
+    <path d="M0 690h320v-40l128-42 134 44v44h218v216H0Z" fill="#172632"/>
+    <rect x="46" y="682" width="236" height="170" rx="3" fill="#223642" stroke="#405968" stroke-width="2"/>
+    <rect x="64" y="702" width="118" height="106" rx="2" fill="url(#warm)"/>
+    <path d="M64 750h118M104 702v106M143 702v106" stroke="#5a3b2e" stroke-width="5" opacity=".62"/>
+    <rect x="200" y="708" width="54" height="128" fill="#3c5a63"/>
+    <circle cx="243" cy="778" r="3.5" fill="#f5cb83"/>
+    <rect x="34" y="660" width="264" height="29" rx="3" fill="#b23a2f"/>
+    <path d="M44 674h244" stroke="#e9b56d" stroke-width="2" stroke-dasharray="3 8" opacity=".8"/>
+    <text x="166" y="680" text-anchor="middle" fill="#fff0cd" font-family="Georgia,serif" font-size="14" letter-spacing="4">晨 光 面 包 房</text>
+    <path d="M28 690h280l-13 17H41Z" fill="#8d2c24"/>
+    <!-- Awnings across the road -->
+    <path d="M534 682h220v-35l-110-22-110 22Z" fill="#253845"/>
+    <rect x="558" y="698" width="80" height="113" fill="#e8b877"/>
+    <path d="M558 744h80M596 698v113" stroke="#514037" stroke-width="4" opacity=".72"/>
+    <rect x="664" y="704" width="68" height="126" fill="#2f4652"/>
+    <g fill="#26343b"><rect x="0" y="800" width="800" height="100" fill="url(#road)"/></g>
+    <path d="M0 900h800v-66H0Z" fill="#0c161d" opacity=".62"/>
+    <path d="M0 834h800" stroke="#46535c" stroke-width="2" opacity=".65"/>
+  </g>
+
+  <!-- Street lamp and steam in morning air -->
+  <circle cx="686" cy="527" r="115" fill="url(#lamp)" opacity=".68"/>
+  <rect x="684" y="524" width="5" height="316" rx="2" fill="#101e27"/>
+  <path d="M686 533q0-34-37-34" fill="none" stroke="#101e27" stroke-width="5"/>
+  <path d="M632 496h34l-6 15h-22Z" fill="#14242d"/><ellipse cx="649" cy="511" rx="14" ry="5" fill="#ffe5a1"/>
+  <g fill="none" stroke="#fff0d1" stroke-linecap="round" filter="url(#soft)" opacity=".53">
+    <path d="M98 702c-22-29 8-45-4-77 12 28-12 42 6 66" stroke-width="8"/>
+    <path d="M132 702c20-32-8-53 7-87-4 34 16 44 1 77" stroke-width="9"/>
+    <path d="M160 704c-9-23 12-37 3-59 0 18-14 26-5 49" stroke-width="6"/>
+  </g>
+
+  <!-- Baker carrying the first tray, rendered as a quiet silhouette -->
+  <ellipse cx="458" cy="820" rx="68" ry="10" fill="#081116" opacity=".55" filter="url(#soft)"/>
+  <g transform="translate(405 674)" fill="#0a151b">
+    <circle cx="45" cy="14" r="16"/><path d="M29 13c2-19 30-21 35-2-9-5-23-6-35 2Z" fill="#f3ead8"/>
+    <path d="M27 37c15-12 38-8 50 6l7 75-24 5-10-47-12 57-25-4 8-56Z"/>
+    <path d="M67 43c11 5 23 1 31-8l9 9c-10 16-29 23-44 19Z"/>
+    <path d="M76 38c22-5 42-3 62 6l-4 11c-20-9-40-9-57-5Z"/>
+    <g fill="#e9ad68"><ellipse cx="88" cy="34" rx="11" ry="7" transform="rotate(-14 88 34)"/><ellipse cx="108" cy="32" rx="11" ry="7" transform="rotate(-5 108 32)"/><ellipse cx="128" cy="35" rx="10" ry="7" transform="rotate(7 128 35)"/></g>
+    <path d="M15 61 3 108l-11 67 12 8 24-66 12-36Z" opacity=".9"/>
+    <path d="M25 108 19 163l22 31 13-4-11-37-4-45Z"/>
+    <path d="M32 189c12-2 24 3 34 13l-3 10-48-4c-4-3-2-9 4-11Z"/><path d="M1 177c10-4 22-1 33 6l2 9-38 9c-7-5-4-12 3-15Z"/>
+  </g>
+
+  <!-- Reflections on wet stone -->
+  <g opacity=".32"><rect x="88" y="842" width="70" height="40" rx="14" fill="#ffd48d" filter="url(#blur)"/><rect x="584" y="848" width="56" height="36" rx="14" fill="#ffce86" filter="url(#blur)"/><rect x="668" y="836" width="36" height="46" rx="14" fill="#ffe4a6" filter="url(#blur)"/></g>
+  <g fill="#ffdf9d" opacity=".42"><ellipse cx="302" cy="862" rx="16" ry="2"/><ellipse cx="318" cy="884" rx="24" ry="3"/><ellipse cx="296" cy="906" rx="34" ry="3"/></g>
+  <rect width="800" height="900" filter="url(#grain)" opacity=".6"/>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9c3"/><stop offset=".62" stop-color="#e0e2c4"/><stop offset="1" stop-color="#f6e0a6"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8caf83"/><stop offset=".55" stop-color="#628d70"/><stop offset="1" stop-color="#315f59"/></linearGradient>
+    <radialGradient id="sun"><stop offset="0" stop-color="#fff7d0" stop-opacity=".96"/><stop offset=".5" stop-color="#ffeaa5" stop-opacity=".45"/><stop offset="1" stop-color="#ffeaa5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="blanket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7ead0"/><stop offset=".55" stop-color="#e9cda8"/><stop offset="1" stop-color="#c99372"/></linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b3931"/><stop offset=".55" stop-color="#8a6048"/><stop offset="1" stop-color="#3e2d29"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".86" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .78  0 0 0 .055 0"/></filter>
+  </defs>
+  <rect width="800" height="520" fill="url(#sky)"/>
+  <circle cx="624" cy="116" r="160" fill="url(#sun)"/>
+  <circle cx="624" cy="116" r="38" fill="#fff3c5" opacity=".8"/>
+  <g fill="#f9f1d6" opacity=".58"><ellipse cx="180" cy="98" rx="134" ry="23" filter="url(#soft)"/><ellipse cx="400" cy="72" rx="85" ry="15" filter="url(#soft)"/><ellipse cx="560" cy="180" rx="162" ry="18" filter="url(#soft)"/></g>
+  <!-- Distant park tree line -->
+  <path d="M0 272q30-92 86-58 42-91 108-27 49-65 105-10 54-45 95 28 52-53 105 3 55-54 101 24 55-53 103 5 45-45 97 35v94H0Z" fill="#6f9988" opacity=".62"/>
+  <path d="M0 302q52-77 112-28 57-56 118 6 43-52 104-1 52-52 120 5 50-47 94-8 62-55 123 12 54-54 129 25v66H0Z" fill="#568477" opacity=".75"/>
+  <!-- Lawn -->
+  <path d="M0 332q202-39 400-16t400-12v216H0Z" fill="url(#grass)"/>
+  <path d="M0 405q208-51 398-11t402-19v145H0Z" fill="#3d7165" opacity=".55"/>
+  <!-- Trees framing the afternoon -->
+  <g>
+    <path d="M79 450c22-93 28-205 11-319l29-10c28 115 21 236 14 336Z" fill="url(#trunk)"/>
+    <path d="M105 176c-35-41-70-68-113-92M118 148c25-52 62-86 98-108M108 230c-24-22-49-42-77-51" fill="none" stroke="#533b31" stroke-width="9" stroke-linecap="round"/>
+    <g fill="#4d8071"><circle cx="84" cy="94" r="92"/><circle cx="184" cy="106" r="82"/><circle cx="5" cy="132" r="79"/><circle cx="116" cy="14" r="68"/><circle cx="234" cy="156" r="63"/></g>
+    <g fill="#79a987" opacity=".78"><circle cx="98" cy="62" r="47"/><circle cx="189" cy="82" r="37"/><circle cx="38" cy="106" r="34"/><circle cx="244" cy="166" r="26"/></g>
+    <g fill="#b4cf9b" opacity=".6"><circle cx="111" cy="44" r="17"/><circle cx="194" cy="63" r="15"/><circle cx="48" cy="88" r="14"/><circle cx="232" cy="150" r="11"/></g>
+  </g>
+  <g transform="translate(668 268)">
+    <path d="M38 179c12-54 18-109 6-170l26-3c19 65 14 117 12 180Z" fill="url(#trunk)"/>
+    <g fill="#4d8071"><circle cx="42" cy="-4" r="69"/><circle cx="96" cy="21" r="52"/><circle cx="-6" cy="28" r="48"/></g>
+    <g fill="#80ad86" opacity=".8"><circle cx="54" cy="-17" r="31"/><circle cx="102" cy="9" r="24"/><circle cx="9" cy="9" r="22"/></g>
+  </g>
+  <!-- Sun rays and drifting dappled light -->
+  <g opacity=".2" fill="#fff2bf"><path d="M624 116 408 520h84Z"/><path d="M624 116 568 520h72Z"/><path d="M624 116 230 520h58Z"/></g>
+  <g fill="#fff1bd" opacity=".16"><ellipse cx="320" cy="462" rx="41" ry="9" transform="rotate(-8 320 462)"/><ellipse cx="468" cy="478" rx="34" ry="7"/><ellipse cx="578" cy="408" rx="22" ry="5"/></g>
+  <!-- Picnic blanket in perspective, woven texture -->
+  <g transform="translate(110 286)">
+    <path d="M10 92 486 50l120 146-546 24Z" fill="#173b3d" opacity=".25" filter="url(#shadow)"/>
+    <path d="M0 75 472 36l112 142L-26 206Z" fill="url(#blanket)"/>
+    <path d="M0 75 472 36l112 142L-26 206Z" fill="none" stroke="#a86e56" stroke-width="4" opacity=".55"/>
+    <g stroke="#b77c62" stroke-width="2" opacity=".24"><path d="M44 76 12 204M120 69 98 199M196 62 184 194M272 55 270 189M348 49 356 184M424 43 442 180M500 44 528 177"/><path d="M-7 107 501 62M-9 138 519 88M-11 169 537 115M-3 188 548 130"/></g>
+    <path d="M-26 206q18 11 36 1 18 12 38 1 20 12 39 0 19 12 40 1 20 11 39 0 20 11 41 0 20 11 40-1 22 11 41-1 21 11 42-1 21 11 42-2l8 15q-10 8-24 3l-260 3Z" fill="#e4c49e" opacity=".72"/>
+  </g>
+  <!-- Book left open, cup, fruit and the phone deliberately face down -->
+  <g transform="rotate(-6 400 386)">
+    <ellipse cx="362" cy="396" rx="120" ry="18" fill="#4e352d" opacity=".23" filter="url(#soft)"/>
+    <path d="M247 367q56-24 112-9l3 67q-56-16-112 3Z" fill="#fbf3e2"/><path d="M362 358q55-16 111 7l-4 63q-57-19-106-.5Z" fill="#f3e6cd"/>
+    <path d="M359 360l3 66" stroke="#b99b75" stroke-width="2"/>
+    <g fill="none" stroke="#b8a58a" stroke-width="2" opacity=".78"><path d="M268 375q35-12 72-4M268 388q36-12 72-4M268 401q32-10 63-5M377 371q36-10 72 1M378 385q36-9 71 2M379 399q31-8 61-1"/></g>
+  </g>
+  <g transform="translate(554 364)">
+    <ellipse cx="32" cy="66" rx="41" ry="11" fill="#38261f" opacity=".26" filter="url(#soft)"/>
+    <ellipse cx="32" cy="58" rx="41" ry="12" fill="#d9c1a0"/><path d="M0 23h64l-5 30c-2 10-12 14-27 14S5 63 3 53Z" fill="#f1dfc5"/><ellipse cx="32" cy="23" rx="32" ry="11" fill="#fbf1de"/><ellipse cx="32" cy="24" rx="25" ry="7.5" fill="#ad6941"/><path d="M31 15c-12-13 12-18 3-32M43 15c8-11 2-18 7-27" fill="none" stroke="#fff8e8" stroke-width="3" opacity=".58" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(650 408)"><circle cx="0" cy="0" r="13" fill="#e6a14f"/><circle cx="25" cy="4" r="12" fill="#d98b45"/><path d="M0-13q5-8 11-2M25-8q4-6 10-1" fill="none" stroke="#56836a" stroke-width="3" stroke-linecap="round"/></g>
+  <!-- Face-down phone: offline, undisturbed -->
+  <g transform="rotate(18 472 430)"><rect x="457" y="405" width="38" height="62" rx="9" fill="#303d42"/><rect x="461" y="409" width="30" height="54" rx="6" fill="#5d7778"/><circle cx="490" cy="416" r="3" fill="#1d2a2f"/><circle cx="490" cy="416" r="1.2" fill="#8fb9b0"/></g>
+  <!-- Wildflowers and grasses foreground -->
+  <g fill="none" stroke="#234a45" stroke-width="2" stroke-linecap="round"><path d="M24 520q7-45 24-76M50 520q-3-34 11-59M736 520q-8-49-29-78M756 520q3-36-8-61M678 520q9-27 24-43M94 520q15-29 34-38"/></g>
+  <g fill="#f6e0a0"><circle cx="51" cy="438" r="5"/><circle cx="42" cy="450" r="4"/><circle cx="60" cy="449" r="4"/><circle cx="705" cy="437" r="5"/><circle cx="697" cy="447" r="4"/><circle cx="713" cy="448" r="4"/></g>
+  <g fill="#e8a98d"><circle cx="132" cy="476" r="4"/><circle cx="126" cy="484" r="3"/><circle cx="138" cy="484" r="3"/></g>
+  <rect width="800" height="520" filter="url(#grain)" opacity=".52"/>
+</svg>
