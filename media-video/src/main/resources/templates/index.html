@@ -11,9 +11,9 @@
     <a class="video-logo" href="/"><span>片</span><strong>片刻</strong></a>
     <nav>
         <a class="active"><i>⌂</i><span>推荐</span></a>
-        <a href="http://106.14.205.253:8083"><i>▤</i><span>新闻</span></a>
-        <a href="http://106.14.205.253:8084"><i>◌</i><span>图文</span></a>
-        <a href="http://106.14.205.253:8081"><i>◇</i><span>好物</span></a>
+        <a href="https://news.axqdyy.tech"><i>▤</i><span>新闻</span></a>
+        <a href="https://feed.axqdyy.tech"><i>◌</i><span>图文</span></a>
+        <a href="https://shop.axqdyy.tech"><i>◇</i><span>好物</span></a>
         <a href="/operator"><i>⌁</i><span>运营</span></a>
     </nav>
     <div class="nav-visitor" th:if="${consumerUid != null}"><span>当前账号</span><code th:text="${consumerName}">用户</code></div>
@@ -21,7 +21,7 @@
 <header class="video-top">
     <a class="mobile-logo" href="/">片刻映像</a>
     <form><input placeholder="搜索你想看的片刻"><button>⌕</button></form>
-    <div class="top-actions"><span>上传</span><a href="http://106.14.205.253:8082">广告平台</a><a class="header-login" th:if="${consumerUid == null}" href="/login">用户登录</a><a class="header-register" th:if="${consumerUid == null}" href="/register">注册</a><form class="header-account" th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form><div class="user-orb" th:text="${consumerName == null ? '许' : #strings.substring(consumerName,0,1)}">许</div></div>
+    <div class="top-actions"><span>上传</span><a href="https://ad.axqdyy.tech">广告平台</a><a class="header-login" th:if="${consumerUid == null}" href="/login">用户登录</a><a class="header-register" th:if="${consumerUid == null}" href="/register">注册</a><form class="header-account" th:if="${consumerUid != null}" method="post" action="/logout"><b th:text="${consumerName}">用户</b><button type="submit">退出</button></form><div class="user-orb" th:text="${consumerName == null ? '许' : #strings.substring(consumerName,0,1)}">许</div></div>
 </header>
 <main class="video-layout">
     <section class="video-feed">
