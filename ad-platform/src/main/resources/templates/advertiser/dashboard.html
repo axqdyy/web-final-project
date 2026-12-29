@@ -48,7 +48,14 @@
             </div>
             <div class="media-tags"><span th:each="media : ${#strings.arraySplit(campaign.mediaCodes, ',')}" th:text="${media}">媒体</span></div>
             <form class="inline-edit" method="post" th:action="@{/advertiser/campaigns/{id}/budget(id=${campaign.id})}">
-                <label>出价（元）<input name="bidYuan" type="number" step="0.01" min="0.01" th:value="${campaign.bidCents / 100.0}"></label>
+                <label>计费模式
+                    <select name="billingType" th:disabled="${campaign.servedCount > 0}">
+                        <option value="CPM" th:selected="${campaign.billingType == 'CPM'}">CPM · 千次曝光</option>
+                        <option value="CPC" th:selected="${campaign.billingType == 'CPC'}">CPC · 单次点击</option>
+                    </select>
+                </label>
+                <input type="hidden" name="billingType" th:if="${campaign.servedCount > 0}" th:value="${campaign.billingType}">
+                <label><span th:text="${campaign.billingType == 'CPC' ? '点击出价（元）' : '千次曝光出价（元）'}">出价（元）</span><input name="bidYuan" type="number" step="0.01" min="0.01" th:value="${campaign.bidCents / 100.0}"></label>
                 <label>总预算（元）<input name="budgetYuan" type="number" step="0.01" min="1" th:value="${campaign.totalBudgetCents / 100.0}"></label>
                 <button class="tiny-btn" type="submit">保存</button>
             </form>
@@ -62,6 +69,7 @@
                     <button class="small-btn danger" type="submit">暂停活动</button>
                 </form>
                 <span th:if="${campaign.reviewStatus == 'PENDING'}">等待平台管理员审核</span>
+                <span class="billing-note" th:if="${campaign.servedCount > 0}">已有投放数据，计费模式已锁定</span>
             </div>
         </article>
         <div class="empty-console" th:if="${#lists.isEmpty(campaigns)}">
@@ -70,5 +78,15 @@
     </div>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
+<script>
+document.querySelectorAll('.inline-edit').forEach(function (form) {
+    var mode = form.querySelector('select[name="billingType"]');
+    var bidLabel = form.querySelectorAll('label')[1]?.querySelector('span');
+    if (!mode || mode.disabled || !bidLabel) return;
+    mode.addEventListener('change', function () {
+        bidLabel.textContent = mode.value === 'CPC' ? '点击出价（元）' : '千次曝光出价（元）';
+    });
+});
+</script>
 </body>
 </html>

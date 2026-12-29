@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -16,6 +17,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @Controller
 public class AdvertiserController {
@@ -73,9 +76,19 @@ public class AdvertiserController {
 
     @PostMapping("/advertiser/campaigns/{id}/budget")
     public String updateBudget(@PathVariable long id, String bidYuan, String budgetYuan,
+                               @RequestParam(defaultValue = "CPM") String billingType,
                                HttpSession session, RedirectAttributes redirect) {
         SessionUser user = (SessionUser) session.getAttribute("platformUser");
         CampaignState state = state(id, user.memberRef());
+        String mode = billingType == null ? "" : billingType.trim().toUpperCase(Locale.ROOT);
+        if (!Set.of("CPM", "CPC").contains(mode)) {
+            redirect.addFlashAttribute("error", "请选择 CPM 或 CPC 计费模式");
+            return "redirect:/advertiser";
+        }
+        if (!mode.equals(state.billingType()) && state.serveCount() > 0) {
+            redirect.addFlashAttribute("error", "活动已有投放数据，不能修改计费模式；可新建活动重新选择");
+            return "redirect:/advertiser";
+        }
         int bid = toCents(bidYuan);
         int budget = toCents(budgetYuan);
         if (bid < 1 || budget <= state.spentCents()) {
@@ -83,19 +96,23 @@ public class AdvertiserController {
             return "redirect:/advertiser";
         }
         jdbc.update("""
-                UPDATE campaigns SET bid_cents=?,total_budget_cents=?,updated_at=? WHERE id=?
-                """, bid, budget, Instant.now().toString(), id);
-        redirect.addFlashAttribute("success", "投放参数已更新");
+                UPDATE campaigns SET billing_type=?,bid_cents=?,total_budget_cents=?,updated_at=? WHERE id=?
+                """, mode, bid, budget, Instant.now().toString(), id);
+        redirect.addFlashAttribute("success", "投放设置已更新：" + ("CPC".equals(mode)
+                ? "CPC 按点击计费" : "CPM 按千次曝光计费"));
         return "redirect:/advertiser";
     }
 
     private CampaignState state(long id, String memberRef) {
         return jdbc.query("""
-                SELECT c.*,a.review_status FROM campaigns c JOIN ads a ON a.id=c.ad_id
+                SELECT c.*,a.review_status,
+                       (SELECT COUNT(*) FROM ad_serves s WHERE s.campaign_id=c.id) serve_count
+                FROM campaigns c JOIN ads a ON a.id=c.ad_id
                 WHERE c.id=? AND c.advertiser_member_ref=?
                 """, (rs, i) -> new CampaignState(rs.getString("review_status"),
                 rs.getInt("spent_cents"), rs.getInt("total_budget_cents"),
-                rs.getString("start_at"), rs.getString("end_at")), id, memberRef)
+                rs.getString("start_at"), rs.getString("end_at"),
+                rs.getString("billing_type"), rs.getInt("serve_count")), id, memberRef)
                 .stream().findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "活动不存在"));
     }
@@ -104,7 +121,8 @@ public class AdvertiserController {
         return jdbc.query("""
                 SELECT c.*,a.title,a.description,a.product_name,a.category,a.tags,a.review_status,
                        COALESCE(SUM(CASE WHEN e.event_type='IMPRESSION' THEN 1 ELSE 0 END),0) impressions,
-                       COALESCE(SUM(CASE WHEN e.event_type='CLICK' THEN 1 ELSE 0 END),0) clicks
+                       COALESCE(SUM(CASE WHEN e.event_type='CLICK' THEN 1 ELSE 0 END),0) clicks,
+                       (SELECT COUNT(*) FROM ad_serves s WHERE s.campaign_id=c.id) serve_count
                 FROM campaigns c JOIN ads a ON a.id=c.ad_id
                 LEFT JOIN ad_events e ON e.campaign_id=c.id
                 WHERE c.advertiser_member_ref=?
@@ -116,7 +134,7 @@ public class AdvertiserController {
                 rs.getInt("total_budget_cents"), rs.getInt("spent_cents"),
                 rs.getInt("daily_budget_cents"), rs.getString("media_codes"),
                 rs.getString("start_at"), rs.getString("end_at"),
-                rs.getLong("impressions"), rs.getLong("clicks")), memberRef);
+                rs.getLong("impressions"), rs.getLong("clicks"), rs.getLong("serve_count")), memberRef);
     }
 
     private int toCents(String raw) {
@@ -135,7 +153,8 @@ public class AdvertiserController {
                               String category, String tags, String status, String reviewStatus,
                               String billingType, int bidCents, int totalBudgetCents,
                               int spentCents, int dailyBudgetCents, String mediaCodes,
-                              String startAt, String endAt, long impressions, long clicks) {
+                              String startAt, String endAt, long impressions, long clicks,
+                              long servedCount) {
         public String bid() {
             return "¥" + BigDecimal.valueOf(bidCents, 2).stripTrailingZeros().toPlainString();
         }
@@ -154,6 +173,6 @@ public class AdvertiserController {
     }
 
     private record CampaignState(String reviewStatus, int spentCents, int totalBudgetCents,
-                                 String startAt, String endAt) {
+                                 String startAt, String endAt, String billingType, int serveCount) {
     }
 }

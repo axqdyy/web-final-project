@@ -324,11 +324,13 @@ button, input, select { font: inherit; }
 .budget-track b { display:block; height:100%; background:linear-gradient(90deg,var(--blue),var(--violet)); }
 .media-tags { display:flex; gap:5px; flex-wrap:wrap; }
 .media-tags span { background:#eeedf7; color:#5e5a8e; border-radius:4px; padding:3px 6px; font:7px ui-monospace,monospace; }
-.inline-edit { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end; border-top:1px solid var(--line); margin-top:14px; padding-top:13px; }
+.inline-edit { display:grid; grid-template-columns:1.12fr 1fr 1fr auto; gap:8px; align-items:end; border-top:1px solid var(--line); margin-top:14px; padding-top:13px; }
 .inline-edit label { color:var(--muted); font-size:7px; display:grid; gap:4px; }
-.inline-edit input { width:100%; border:1px solid var(--line); border-radius:7px; padding:7px; font-size:9px; }
+.inline-edit input, .inline-edit select { width:100%; min-width:0; height:31px; border:1px solid var(--line); border-radius:7px; padding:0 7px; font-size:9px; background:#fff; color:var(--ink); }
+.inline-edit select:disabled { background:#f0f0ed; color:var(--muted); cursor:not-allowed; }
 .campaign-actions { display:flex; align-items:center; margin-top:12px; }
 .campaign-actions > span { color:var(--muted); font-size:9px; }
+.campaign-actions .billing-note { margin-left:auto; }
 
 .slot-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
 .slot-card { display:grid; grid-template-columns:150px 1fr; background:var(--white); border:1px solid var(--line); border-radius:17px; overflow:hidden; }
