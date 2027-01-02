@@ -312,6 +312,7 @@ main { overflow: hidden; }
 .notice { border-radius: 12px; padding: 13px 18px; margin: 15px 0; font-size: 12px; }
 .notice.success { background: #edf6ea; color: #3e7144; }
 .notice.error { background: #fbecee; color: #9c3e4d; }
+.notice.pending { background: #fbf0d8; color: #936a18; }
 .merchant-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .studio-card { padding: 30px; background: var(--card); border: 1px solid rgba(25,25,31,.07); border-radius: 25px; }
 .studio-heading { display: flex; gap: 16px; margin-bottom: 25px; }

@@ -115,6 +115,75 @@ public class PartnerApiController {
                 "profileTags", interests.effectiveScores(request.userUid()).keySet());
     }
 
+    /**
+     * 电商会员入驻登记。
+     *
+     * 只登记"公司主体"，不接收电商站的后台账号和密码——
+     * 平台不保存任何站点的登录凭据，这条边界与会员管理页的说明一致。
+     * 新会员一律落 PENDING，必须由管理员人工审核通过后才能提交广告。
+     */
+    @PostMapping("/partner/merchants")
+    @Transactional
+    public Map<String, Object> registerMerchant(@RequestBody MerchantRegisterRequest request) {
+        String companyName = safe(request.companyName());
+        String contact = safe(request.contact());
+        if (companyName.length() < 2 || companyName.length() > 40) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "公司名称应为 2 到 40 个字符");
+        }
+        if (contact.length() > 60) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "联系方式过长");
+        }
+        Integer duplicate = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM members WHERE member_type='ECOMMERCE' AND name=?",
+                Integer.class, companyName);
+        if (duplicate != null && duplicate > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "该公司名称已在平台登记");
+        }
+        String merchantRef = nextMerchantRef();
+        String now = Instant.now().toString();
+        jdbc.update("""
+                INSERT INTO members(external_ref,member_type,name,status,contact,created_at)
+                VALUES(?,'ECOMMERCE',?,'PENDING',?,?)
+                """, merchantRef, companyName, contact.isBlank() ? null : contact, now);
+        return Map.of("merchantRef", merchantRef, "status", "PENDING", "registeredAt", now);
+    }
+
+    @GetMapping("/partner/merchants/{ref}")
+    public Map<String, Object> merchantStatus(@PathVariable String ref) {
+        Map<String, Object> row = jdbc.query("""
+                SELECT external_ref,name,status FROM members
+                WHERE external_ref=? AND member_type='ECOMMERCE'
+                """, rs -> rs.next() ? Map.of(
+                        "merchantRef", rs.getString("external_ref"),
+                        "name", rs.getString("name"),
+                        "status", rs.getString("status")) : null, ref);
+        if (row == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "电商会员不存在");
+        }
+        return row;
+    }
+
+    /**
+     * 分配下一个电商会员编号。
+     * external_ref 有 UNIQUE 约束，且连接池上限为 1（写操作天然串行），
+     * 这里仍保留查重循环，兜住极端并发下的编号碰撞。
+     */
+    private String nextMerchantRef() {
+        for (int attempt = 0; attempt < 50; attempt++) {
+            Integer max = jdbc.queryForObject("""
+                    SELECT COALESCE(MAX(CAST(substr(external_ref,4) AS INTEGER)),0)
+                    FROM members WHERE external_ref LIKE 'EM-%'
+                    """, Integer.class);
+            String ref = "EM-" + String.format("%03d", (max == null ? 0 : max) + 1);
+            Integer exists = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM members WHERE external_ref=?", Integer.class, ref);
+            if (exists == null || exists == 0) {
+                return ref;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "商家编号分配失败，请重试");
+    }
+
     @PostMapping("/partner/ads")
     @Transactional
     public Map<String, Object> submitAd(@RequestBody AdSubmitRequest request) {
@@ -257,6 +326,9 @@ public class PartnerApiController {
     public record ProductViewRequest(String eventId, String userUid, String productRef,
                                      String productName, String category, List<String> tags,
                                      String occurredAt) {
+    }
+
+    public record MerchantRegisterRequest(String companyName, String contact) {
     }
 
     public record AdSubmitRequest(String merchantRef, String merchantName, String productRef,

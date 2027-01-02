@@ -19,7 +19,7 @@
         <div class="data-table member-table">
             <div class="data-row data-head"><span>会员</span><span>类型</span><span>联系方式</span><span>状态</span><span>操作</span></div>
             <div class="data-row" th:each="member : ${members}">
-                <span><strong th:text="${member.name}">名称</strong><small th:text="${member.externalRef}">编号</small></span>
+                <span><strong th:text="${member.name}">名称</strong><small th:text="${member.externalRef}">编号</small><small class="mono" th:if="${member.advertiserAccount != null}" th:text="'投放账号 ' + ${member.advertiserAccount}">账号</small></span>
                 <span><b th:class="'type-dot ' + ${#strings.toLowerCase(member.memberType)}"></b><em th:text="${member.memberType == 'ECOMMERCE' ? '电商商家' : '媒体网站'}">类型</em></span>
                 <span class="subtle" th:text="${member.contact}">联系方式</span>
                 <span th:class="'status ' + ${#strings.toLowerCase(member.status)}" th:text="${member.status}">状态</span>
@@ -34,6 +34,24 @@
             </div>
         </div>
     </section>
+    <div class="section-title">
+        <div><span class="eyebrow">ACCOUNT PROVISION</span><h2>开通投放账号</h2></div>
+        <span>投放账号可设置出价与预算，属资金操作，故不做自助注册，由管理员在会员审核通过后开通</span>
+    </div>
+    <section class="console-card" th:unless="${#lists.isEmpty(openableMembers)}">
+        <form class="inline-edit" method="post" th:each="member : ${openableMembers}"
+              th:action="@{/admin/members/{id}/open-account(id=${member.id})}">
+            <label>待开通会员<input type="text" readonly
+                                  th:value="${member.name} + ' · ' + ${member.externalRef}"></label>
+            <label>投放账号<input name="username" required pattern="[A-Za-z][A-Za-z0-9_]{2,19}"
+                                  placeholder="字母开头，3 到 20 位"></label>
+            <label>初始密码<input name="password" type="text" required minlength="6" value="demo123"></label>
+            <button class="tiny-btn" type="submit">开通</button>
+        </form>
+    </section>
+    <div class="empty-console" th:if="${#lists.isEmpty(openableMembers)}">
+        当前没有待开通投放账号的电商会员。会员审核通过后会自动出现在这里。
+    </div>
     <section class="boundary-note">
         <span>DATA BOUNDARY</span>
         <strong>会员表中的 external_ref 只是外部标识。</strong>

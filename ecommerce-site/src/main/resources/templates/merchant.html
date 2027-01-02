@@ -19,10 +19,17 @@
             <div><small>在售商品</small><strong th:text="${products.size()}">0</strong></div>
             <div><small>广告申请</small><strong th:text="${submissions.size()}">0</strong></div>
             <div><small>浏览信号</small><strong th:text="${viewCount}">0</strong></div>
+            <div><small>平台会员</small><strong class="mono"
+                    th:text="${memberStatus != null} ? ${memberStatus.merchantRef} : '—'">EM-001</strong></div>
         </div>
     </section>
     <div class="notice success" th:if="${success}" th:text="${success}">操作成功</div>
     <div class="notice error" th:if="${error}" th:text="${error}">操作失败</div>
+    <div class="notice pending" th:if="${memberStatus != null and !memberStatus.approved()}"
+         th:text="'平台会员状态：' + ${memberStatus.status} + ' · 编号 ' + ${memberStatus.merchantRef}
+                  + '。平台管理员审核通过后才能提交广告，发布商品不受影响。'">会员待审核</div>
+    <div class="notice error" th:if="${memberStatus == null}">
+        暂时无法连接广告平台，会员审核状态未知。商品与广告申请都已保存在本地，浏览信号会自动重试。</div>
 
     <div class="merchant-layout">
         <section class="studio-card">

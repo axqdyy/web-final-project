@@ -49,7 +49,57 @@ public class AdminController {
     public String memberPage(HttpSession session, Model model) {
         model.addAttribute("currentUser", session.getAttribute("platformUser"));
         model.addAttribute("members", members(null));
+        model.addAttribute("openableMembers", openableMembers());
         return "admin/members";
+    }
+
+    /**
+     * 为已通过审核的电商会员开通平台投放账号。
+     *
+     * 投放账号能设置出价、预算并启动活动，属于资金操作，
+     * 因此不做自助注册，一律由管理员在会员审核通过后人工开通。
+     */
+    @PostMapping("/admin/members/{id}/open-account")
+    public String openAdvertiserAccount(@PathVariable long id,
+                                        @RequestParam String username,
+                                        @RequestParam String password,
+                                        @RequestParam(required = false) String displayName,
+                                        RedirectAttributes redirect) {
+        String name = username.trim();
+        if (!name.matches("[A-Za-z][A-Za-z0-9_]{2,19}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "账号需以字母开头，由 3 到 20 位字母、数字或下划线组成");
+        }
+        if (password.length() < 6) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "初始密码至少 6 位");
+        }
+        List<MemberRow> rows = jdbc.query(
+                MEMBER_SELECT + " WHERE m.id=? AND m.member_type='ECOMMERCE' AND m.status='APPROVED'",
+                (rs, i) -> mapMember(rs), id);
+        if (rows.isEmpty()) {
+            redirect.addFlashAttribute("error", "只能为已通过审核的电商会员开通投放账号");
+            return "redirect:/admin/members";
+        }
+        MemberRow member = rows.getFirst();
+        if (member.advertiserAccount() != null) {
+            redirect.addFlashAttribute("error", "该会员已开通投放账号 " + member.advertiserAccount());
+            return "redirect:/admin/members";
+        }
+        Integer taken = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_users WHERE username=?", Integer.class, name);
+        if (taken != null && taken > 0) {
+            redirect.addFlashAttribute("error", "账号 " + name + " 已被占用，请换一个");
+            return "redirect:/admin/members";
+        }
+        jdbc.update("""
+                INSERT INTO platform_users(username,password_hash,display_name,role,member_id)
+                VALUES(?,?,?,'ADVERTISER',?)
+                """, name, Passwords.hash(password),
+                displayName == null || displayName.isBlank()
+                        ? member.name() + "投放员" : displayName.trim(),
+                id);
+        redirect.addFlashAttribute("success", "已为 " + member.name() + " 开通投放账号 " + name);
+        return "redirect:/admin/members";
     }
 
     @PostMapping("/admin/members/{id}/status")
@@ -157,16 +207,34 @@ public class AdminController {
         return "¥" + BigDecimal.valueOf(cents, 2).stripTrailingZeros().toPlainString();
     }
 
+    /** 会员列表统一走这段 SELECT，顺带 LEFT JOIN 出已开通的投放账号名。 */
+    private static final String MEMBER_SELECT = """
+            SELECT m.id,m.external_ref,m.member_type,m.name,m.status,m.contact,m.created_at,
+                   u.username AS advertiser_account
+            FROM members m
+            LEFT JOIN platform_users u ON u.member_id=m.id AND u.role='ADVERTISER'
+            """;
+
     private List<MemberRow> members(String status) {
-        String sql = "SELECT * FROM members";
-        if (status != null) {
-            sql += " WHERE status='" + status + "'";
+        if (status == null) {
+            return jdbc.query(MEMBER_SELECT + " ORDER BY m.status,m.id", (rs, i) -> mapMember(rs));
         }
-        sql += " ORDER BY status,id";
-        return jdbc.query(sql, (rs, i) -> new MemberRow(rs.getLong("id"),
-                rs.getString("external_ref"), rs.getString("member_type"),
-                rs.getString("name"), rs.getString("status"), rs.getString("contact"),
-                rs.getString("created_at")));
+        return jdbc.query(MEMBER_SELECT + " WHERE m.status=? ORDER BY m.status,m.id",
+                (rs, i) -> mapMember(rs), status);
+    }
+
+    /** 已通过审核、但还没有投放账号的电商会员，供管理员开通使用。 */
+    private List<MemberRow> openableMembers() {
+        return jdbc.query(MEMBER_SELECT
+                + " WHERE m.member_type='ECOMMERCE' AND m.status='APPROVED' AND u.id IS NULL"
+                + " ORDER BY m.id", (rs, i) -> mapMember(rs));
+    }
+
+    private MemberRow mapMember(java.sql.ResultSet rs) throws java.sql.SQLException {
+        return new MemberRow(rs.getLong("id"), rs.getString("external_ref"),
+                rs.getString("member_type"), rs.getString("name"), rs.getString("status"),
+                rs.getString("contact"), rs.getString("created_at"),
+                rs.getString("advertiser_account"));
     }
 
     private List<AdRow> ads(String where, Object arg) {
@@ -208,7 +276,8 @@ public class AdminController {
     }
 
     public record MemberRow(long id, String externalRef, String memberType, String name,
-                            String status, String contact, String createdAt) {
+                            String status, String contact, String createdAt,
+                            String advertiserAccount) {
     }
 
     public record AdRow(long id, String sourceAdId, String merchantName, String productName,

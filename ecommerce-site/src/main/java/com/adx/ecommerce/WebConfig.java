@@ -14,6 +14,9 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(merchantAuthInterceptor).addPathPatterns("/merchant/**").excludePathPatterns("/merchant/login");
+        registry.addInterceptor(merchantAuthInterceptor)
+                .addPathPatterns("/merchant/**")
+                // 登录页与注册页必须在拦截范围之外，否则未登录用户永远进不去，形成死锁
+                .excludePathPatterns("/merchant/login", "/merchant/register");
     }
 }

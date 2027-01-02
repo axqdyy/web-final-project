@@ -12,7 +12,7 @@
         <p class="form-error" th:if="${error}" th:text="${error}">登录失败</p>
         <button class="primary-button wide" type="submit">登录并同步兴趣 <span>→</span></button>
     </form>
-    <div class="demo-accounts"><span>演示账号，密码均为 demo123</span><button type="button" onclick="fill('13800000001','demo123')">13800000001 数码用户</button><button type="button" onclick="fill('13800000002','demo123')">13800000002 美妆用户</button><a href="/register">注册新用户</a><a href="/merchant/login">商家登录</a></div>
+    <div class="demo-accounts"><span>演示账号，密码均为 demo123</span><button type="button" onclick="fill('13800000001','demo123')">13800000001 数码用户</button><button type="button" onclick="fill('13800000002','demo123')">13800000002 美妆用户</button><a href="/register">注册新用户</a><a href="/merchant/login">商家登录</a><a href="/merchant/register">商家入驻</a></div>
 </div>
 <div class="auth-art"><div class="auth-orbit orbit-a"></div><div class="auth-orbit orbit-b"></div><div class="auth-symbol">✦</div><p>“每一次浏览，<br>慢慢读懂你的偏好。”</p></div>
 <script>function fill(phone,pass){document.getElementById('phone').value=phone;document.getElementById('password').value=pass;}</script>

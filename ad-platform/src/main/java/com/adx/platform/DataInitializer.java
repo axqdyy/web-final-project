@@ -28,6 +28,7 @@ public class DataInitializer implements ApplicationRunner {
         cleanupUnusedSlots();
         new ResourceDatabasePopulator(new ClassPathResource("schema.sql")).execute(dataSource);
         migratePublicLandingUrls();
+        removeLegacySeedMerchant();
         consumer("USR-DEMO-001", "13800000001", "星辰", "demo123", now());
         consumer("USR-DEMO-002", "13800000002", "柔光", "demo123", now());
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM members", Integer.class);
@@ -40,7 +41,6 @@ public class DataInitializer implements ApplicationRunner {
         member("MEDIA-NEWS", "MEDIA", "今日透镜", "APPROVED", "ops@jinrilens.demo", now);
         member("MEDIA-FEED", "MEDIA", "微风广场", "APPROVED", "ops@breeze.demo", now);
         member("MEDIA-VIDEO", "MEDIA", "片刻映像", "APPROVED", "ops@moment.demo", now);
-        member("EM-003", "ECOMMERCE", "山海户外", "PENDING", "hello@shanhai.demo", now);
 
         user("admin", "平台系统管理员", "ADMIN", null);
         user("advertiser", "星河数码投放员", "ADVERTISER", "EM-001");
@@ -126,6 +126,31 @@ public class DataInitializer implements ApplicationRunner {
                     WHERE landing_url LIKE ?
                     """, SHOP_BASE_URL, legacyBase.length() + 1, legacyBase + "%");
         }
+    }
+
+    /**
+     * 早期版本用种子数据伪造了一条待审核会员"山海户外 EM-003"，
+     * 它没有任何入驻申请来源，只是为了让待审核列表不为空。
+     * 商家自助注册上线后，待审核会员由真实流程产生，这里把这条种子清理掉。
+     * 只有在它没有关联任何广告、活动或平台账号时才删除，避免破坏已有业务数据。
+     */
+    private void removeLegacySeedMerchant() {
+        Integer seeded = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM members WHERE external_ref='EM-003' AND name='山海户外'",
+                Integer.class);
+        if (seeded == null || seeded == 0) {
+            return;
+        }
+        Integer referenced = jdbc.queryForObject("""
+                SELECT (SELECT COUNT(*) FROM ads WHERE merchant_ref='EM-003')
+                     + (SELECT COUNT(*) FROM campaigns WHERE advertiser_member_ref='EM-003')
+                     + (SELECT COUNT(*) FROM platform_users u
+                        JOIN members m ON m.id=u.member_id WHERE m.external_ref='EM-003')
+                """, Integer.class);
+        if (referenced != null && referenced > 0) {
+            return;
+        }
+        jdbc.update("DELETE FROM members WHERE external_ref='EM-003' AND name='山海户外'");
     }
 
     private boolean renameColumn(String table, String from, String to) {

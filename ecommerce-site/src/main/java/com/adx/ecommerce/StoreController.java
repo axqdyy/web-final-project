@@ -22,16 +22,23 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Controller
 public class StoreController {
+    /** 平台侧保留字，避免商家注册出与系统角色混淆的账号名。 */
+    private static final Set<String> RESERVED_USERNAMES =
+            Set.of("admin", "root", "system", "platform", "api", "null");
+
     private final JdbcTemplate jdbc;
     private final PlatformClient platform;
+    private final MerchantRegistrar registrar;
 
-    public StoreController(JdbcTemplate jdbc, PlatformClient platform) {
+    public StoreController(JdbcTemplate jdbc, PlatformClient platform, MerchantRegistrar registrar) {
         this.jdbc = jdbc;
         this.platform = platform;
+        this.registrar = registrar;
     }
 
     @GetMapping("/")
@@ -165,6 +172,91 @@ public class StoreController {
         return "redirect:/merchant";
     }
 
+    @GetMapping("/merchant/register")
+    public String merchantRegisterPage(Model model) {
+        return merchantRegisterForm(null, "", "", "", model);
+    }
+
+    /**
+     * 商家自助入驻。
+     *
+     * 顺序刻意是"先平台、后本地"：平台是会员身份的权威源。
+     * 如果先写本地再调平台，一旦平台调用失败，就会留下一个
+     * "本地有账号、平台不认"的孤儿商家——它提交广告永远 403，且无法自愈。
+     * 反过来，平台登记成功但本地写库失败，最坏只是平台多一条待审核会员，
+     * 管理员看得见、可以驳回，危害小得多。
+     */
+    @PostMapping("/merchant/register")
+    public String merchantRegister(@RequestParam String companyName,
+                                   @RequestParam String username,
+                                   @RequestParam String password,
+                                   @RequestParam(required = false) String contact,
+                                   HttpSession session, Model model, RedirectAttributes redirect) {
+        String company = companyName == null ? "" : companyName.trim();
+        String name = username == null ? "" : username.trim();
+        String contactValue = contact == null ? "" : contact.trim();
+        String secret = password == null ? "" : password;
+
+        String error = validateMerchantSignup(company, name, secret, contactValue);
+        if (error == null && registrar.usernameTaken(name)) {
+            error = "该商家账号已被占用，请换一个";
+        }
+        if (error != null) {
+            return merchantRegisterForm(error, company, name, contactValue, model);
+        }
+
+        PlatformClient.MerchantResult result = platform.registerMerchant(company, contactValue);
+        if (!result.success()) {
+            return merchantRegisterForm(result.message(), company, name, contactValue, model);
+        }
+        if (registrar.merchantRefTaken(result.merchantRef())) {
+            return merchantRegisterForm("商家编号 " + result.merchantRef()
+                    + " 与本站历史数据冲突，请联系平台管理员", company, name, contactValue, model);
+        }
+
+        String displayName = company + "运营";
+        long userId;
+        try {
+            userId = registrar.create(name, secret, displayName, result.merchantRef(), company);
+        } catch (RuntimeException ex) {
+            return merchantRegisterForm("本地开户失败，平台已登记编号 " + result.merchantRef()
+                    + "，请联系管理员处理", company, name, contactValue, model);
+        }
+
+        session.setAttribute("ecoUser", new SessionUser(userId, name, displayName, "MERCHANT", null));
+        redirect.addFlashAttribute("success", "商家账号已创建，平台会员编号 "
+                + result.merchantRef() + " 正在等待审核，审核通过后即可提交广告");
+        return "redirect:/merchant";
+    }
+
+    private String validateMerchantSignup(String company, String name, String password, String contact) {
+        if (company.length() < 2 || company.length() > 40) {
+            return "公司名称应为 2 到 40 个字符";
+        }
+        if (!name.matches("[A-Za-z][A-Za-z0-9_]{2,19}")) {
+            return "商家账号需以字母开头，由 3 到 20 位字母、数字或下划线组成";
+        }
+        if (RESERVED_USERNAMES.contains(name.toLowerCase())) {
+            return "该账号名为系统保留，请换一个";
+        }
+        if (password.length() < 6) {
+            return "密码至少 6 位";
+        }
+        if (contact.length() > 60) {
+            return "联系方式过长";
+        }
+        return null;
+    }
+
+    private String merchantRegisterForm(String error, String company, String name,
+                                        String contact, Model model) {
+        model.addAttribute("error", error);
+        model.addAttribute("companyName", company);
+        model.addAttribute("username", name);
+        model.addAttribute("contact", contact);
+        return "merchant-register";
+    }
+
     @PostMapping("/logout")
     public String logout(HttpSession session) {
         session.removeAttribute("ecoUser");
@@ -177,6 +269,7 @@ public class StoreController {
         Merchant merchant = merchantFor(user.id());
         syncSubmissionStatuses(merchant.id());
         model.addAttribute("merchant", merchant);
+        model.addAttribute("memberStatus", platform.merchantStatus(merchant.externalRef()));
         model.addAttribute("products", jdbc.query(
                 "SELECT * FROM products WHERE merchant_id=? ORDER BY id DESC",
                 productMapper(), merchant.id()));

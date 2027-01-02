@@ -15,6 +15,7 @@
     <div class="header-actions">
         <span class="visitor-pill" th:if="${consumerUid != null}" th:text="'用户 · ' + ${consumerName}">用户</span>
         <a class="ghost-button" th:if="${currentUser == null}" href="/login">用户登录</a>
+        <a class="text-button" th:if="${currentUser == null}" href="/merchant/register">商家入驻</a>
         <a class="text-button" th:if="${currentUser == null}" href="/merchant/login">商家入口</a>
         <form th:if="${currentUser != null}" method="post" action="/logout">
             <span class="user-name" th:text="${currentUser.displayName}">用户</span>
